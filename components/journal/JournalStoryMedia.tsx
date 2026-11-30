@@ -19,7 +19,6 @@ export default function JournalStoryMedia({ story, locale, priority = false }: {
   const articleHref = localizedPath(locale, story.href)
   return <div className={styles.storyMedia}>
     <div ref={viewport} className={styles.mediaReel} role="group" tabIndex={0}
-      data-landscape-photos={story.images[0]?.ratio === 'landscapePhoto' ? true : undefined}
       aria-label={`${locale === 'en' ? 'Photographs' : 'Photographies'} - ${title}`}
       onScroll={event => setActive(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}
       onKeyDown={event => {

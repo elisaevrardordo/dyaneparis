@@ -9,7 +9,7 @@ import { articleImages } from '@/content/journalImages'
 import { localizedPath } from '@/i18n/paths'
 import styles from './Journal.module.css'
 import JournalMediaView from './JournalMedia'
-import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from '@/components/icons/EditorialIcons'
+import { ArrowLeftIcon, ArrowUpRightIcon } from '@/components/icons/EditorialIcons'
 import EditorialEmblem from '@/components/editorial/EditorialEmblem'
 
 type TextPiece = {
@@ -87,7 +87,7 @@ function EditorialCopy({
             <EditorialEmblem />
             {title ? <h1>{title}</h1> : null}
             <div className={styles.editorialArticleText}>
-                {subtitle ? <p className={styles.editorialArticleSubtitle}><em>{subtitle}</em></p> : null}
+                {subtitle ? <p className={styles.editorialArticleSubtitle}>{subtitle}</p> : null}
                 {pieces.map((piece, pieceIndex) => {
                     const text = piece.paragraph ? journalText(piece.paragraph, locale) : ''
                     const boldPhrase = piece.boldPhrase ? journalText(piece.boldPhrase, locale) : ''
@@ -149,6 +149,7 @@ export default function JournalArticle({ article, previous, next, locale }: Jour
     const title = journalText(article.title, locale).replace(/\s+[—–-]\s+/g, ', ')
     const subtitle = article.subtitle ? journalText(article.subtitle, locale) : undefined
     const images = articleImages(article)
+    const nextCover = next ? articleImages(next)[0] ?? next.cover : undefined
     const [firstText, secondText] = splitText(articleText(article))
 
     return (
@@ -197,20 +198,32 @@ export default function JournalArticle({ article, previous, next, locale }: Jour
                 </nav>
             ) : null}
 
-            <nav className={styles.articlePagination} aria-label={isEnglish ? 'Other Journal stories' : 'Autres récits du Journal'}>
-                {previous ? (
-                    <Link className={styles.paginationLink} href={localizedPath(locale, `/le-journal/${previous.slug}`)}>
-                        <span><ArrowLeftIcon /> {isEnglish ? 'Previous' : 'Précédent'}</span>
-                        <strong>{journalText(previous.title, locale)}</strong>
-                    </Link>
-                ) : <span />}
-                {next ? (
-                    <Link className={styles.paginationLink} href={localizedPath(locale, `/le-journal/${next.slug}`)}>
-                        <span>{isEnglish ? 'Next' : 'Suivant'} <ArrowRightIcon /></span>
-                        <strong>{journalText(next.title, locale)}</strong>
-                    </Link>
-                ) : <span />}
-            </nav>
+            {previous || next ? (
+                <nav className={styles.articlePagination} aria-label={isEnglish ? 'Other Journal stories' : 'Autres récits du Journal'}>
+                    {previous ? (
+                        <Link className={styles.paginationLink} href={localizedPath(locale, `/le-journal/${previous.slug}`)}>
+                            <span><ArrowLeftIcon /> {isEnglish ? 'Previous' : 'Précédent'}</span>
+                            <strong>{journalText(previous.title, locale)}</strong>
+                        </Link>
+                    ) : null}
+                    {next && nextCover ? (
+                        <Link className={styles.nextStory} href={localizedPath(locale, `/le-journal/${next.slug}`)}>
+                            <div aria-hidden="true">
+                                <JournalMediaView
+                                    media={{ ...nextCover, fit: 'cover' }}
+                                    locale={locale}
+                                    ratio="landscapePhoto"
+                                    sizes={previous ? '(max-width: 800px) 90vw, 24vw' : '(max-width: 800px) 90vw, 48vw'}
+                                />
+                            </div>
+                            <div className={styles.nextStoryCopy}>
+                                <span>{isEnglish ? 'Next' : 'Suivant'}</span>
+                                <strong>{journalText(next.title, locale)}</strong>
+                            </div>
+                        </Link>
+                    ) : null}
+                </nav>
+            ) : null}
         </main>
     )
 }
