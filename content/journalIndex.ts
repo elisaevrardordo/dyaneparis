@@ -1,5 +1,6 @@
 import type { JournalMedia, LocalizedText } from './journal'
 import { michelRothArticle, michelRothJournalImages } from './journalMichelRoth'
+import { worldCaviarAwardsArticle, worldCaviarAwardsJournalImages } from './journalWorldCaviarAwards'
 
 export type JournalIndexVariant = 'feature' | 'images-left' | 'images-right' | 'cinematic'
 export type JournalIndexCategory = 'hospitality' | 'cocktails' | 'craftsmanship' | 'art-collaborations'
@@ -674,6 +675,18 @@ const michelRothStory: JournalIndexStory = {
     variant: 'feature',
 }
 
+const worldCaviarAwardsStory: JournalIndexStory = {
+    href: `/le-journal/${worldCaviarAwardsArticle.slug}`,
+    category: worldCaviarAwardsArticle.category,
+    rubric: t('World Caviar Awards', 'World Caviar Awards'),
+    title: worldCaviarAwardsArticle.title,
+    subtitle: worldCaviarAwardsArticle.subtitle,
+    excerpt: worldCaviarAwardsArticle.excerpt,
+    images: worldCaviarAwardsJournalImages,
+    filter: 'art-collaborations',
+    variant: 'images-left',
+}
+
 const orderedJournalIndexStories = pressiatStory
     ? [
         configuredJournalIndexStories[0],
@@ -682,7 +695,7 @@ const orderedJournalIndexStories = pressiatStory
     ]
     : configuredJournalIndexStories
 
-export const journalIndexStories: readonly JournalIndexStory[] = [michelRothStory, ...orderedJournalIndexStories]
+export const journalIndexStories: readonly JournalIndexStory[] = [michelRothStory, worldCaviarAwardsStory, ...orderedJournalIndexStories]
 
 export const journalIndexStoryByHref = Object.fromEntries(
     journalIndexStories.map((story) => [story.href, story]),

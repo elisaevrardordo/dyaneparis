@@ -54,3 +54,6 @@
 @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature{gap:36px}.mediaReel{max-height:460px}}
 @media(max-width:760px){.page{padding:calc(var(--header-height,84px) + 26px) 22px 40px}.opening{margin-bottom:28px}.opening h1{font-size:36px;margin-bottom:14px}.opening>p:last-child{font-size:12.5px}.feature{grid-template-columns:1fr;gap:20px;margin-bottom:32px}.feature .mediaReel{aspect-ratio:4/4.1;max-height:400px}.featureCopy{max-width:580px}.featureCopy h2{font-size:32px;margin-bottom:14px}.featureCopy>p:not(.eyebrow){font-size:12.5px;margin-bottom:14px}.filters{gap:6px 20px;padding-block:12px;margin-bottom:16px}.filters a{font-size:11.5px}.count{margin-bottom:18px}.grid{grid-template-columns:1fr;gap:36px}.mediaReel{aspect-ratio:4/4.2;max-height:480px}.entry h2{font-size:27px}.entry .eyebrow{margin-top:12px}.entry .excerpt{font-size:12.5px}.archives{margin-top:40px}.archives li{flex-direction:column;gap:4px}.archives h2{font-size:28px}.pagination{gap:3px;margin-top:28px}.pagination a{padding:10px 12px}.read{font-size:11.5px}}
 @media(prefers-reduced-motion:reduce){.mediaReel{scroll-behavior:auto}}
+
+.mediaReel[data-landscape-photos] { aspect-ratio: 3 / 2; }
+.mediaReel[data-landscape-photos] img { object-fit: contain !important; }

@@ -15,6 +15,7 @@ import EditorialEmblem from '@/components/editorial/EditorialEmblem'
 type TextPiece = {
     headings: readonly LocalizedText[]
     paragraph?: LocalizedText
+    boldPhrase?: LocalizedText
     quote?: boolean
 }
 
@@ -41,6 +42,7 @@ function articleText(article: JournalArticleType): readonly TextPiece[] {
                     pieces.push({
                         headings: paragraphIndex === 0 ? headings : [],
                         paragraph,
+                        boldPhrase: block.kind === 'text' ? block.boldPhrase : undefined,
                     })
                 })
             }
@@ -71,10 +73,12 @@ function splitText(pieces: readonly TextPiece[]): readonly [readonly TextPiece[]
 
 function EditorialCopy({
     title,
+    subtitle,
     pieces,
     locale,
 }: {
     title?: string
+    subtitle?: string
     pieces: readonly TextPiece[]
     locale: string
 }) {
@@ -83,18 +87,27 @@ function EditorialCopy({
             <EditorialEmblem />
             {title ? <h1>{title}</h1> : null}
             <div className={styles.editorialArticleText}>
-                {pieces.map((piece, pieceIndex) => (
-                    <div className={styles.editorialArticlePiece} key={pieceIndex}>
-                        {piece.headings.map((heading, headingIndex) => (
-                            <h2 key={headingIndex}>{journalText(heading, locale)}</h2>
-                        ))}
-                        {piece.paragraph ? (
-                            piece.quote
-                                ? <blockquote>{journalText(piece.paragraph, locale)}</blockquote>
-                                : <p>{journalText(piece.paragraph, locale)}</p>
-                        ) : null}
-                    </div>
-                ))}
+                {subtitle ? <p className={styles.editorialArticleSubtitle}><em>{subtitle}</em></p> : null}
+                {pieces.map((piece, pieceIndex) => {
+                    const text = piece.paragraph ? journalText(piece.paragraph, locale) : ''
+                    const boldPhrase = piece.boldPhrase ? journalText(piece.boldPhrase, locale) : ''
+                    const boldStart = boldPhrase ? text.indexOf(boldPhrase) : -1
+
+                    return (
+                        <div className={styles.editorialArticlePiece} key={pieceIndex}>
+                            {piece.headings.map((heading, headingIndex) => (
+                                <h2 key={headingIndex}>{journalText(heading, locale)}</h2>
+                            ))}
+                            {piece.paragraph ? (
+                                piece.quote
+                                    ? <blockquote>{text}</blockquote>
+                                    : <p>{boldStart === -1 ? text : (
+                                        <>{text.slice(0, boldStart)}<strong>{boldPhrase}</strong>{text.slice(boldStart + boldPhrase.length)}</>
+                                    )}</p>
+                            ) : null}
+                        </div>
+                    )
+                })}
             </div>
         </div>
     )
@@ -134,6 +147,7 @@ type JournalArticleProps = {
 export default function JournalArticle({ article, previous, next, locale }: JournalArticleProps) {
     const isEnglish = locale === 'en'
     const title = journalText(article.title, locale).replace(/\s+[—–-]\s+/g, ', ')
+    const subtitle = article.subtitle ? journalText(article.subtitle, locale) : undefined
     const images = articleImages(article)
     const [firstText, secondText] = splitText(articleText(article))
 
@@ -143,7 +157,7 @@ export default function JournalArticle({ article, previous, next, locale }: Jour
                 <section className={styles.editorialArticleSpread}>
                     <EditorialMediaPanel media={images[0]} locale={locale} priority />
                     <div className={styles.editorialArticleCopy}>
-                        <EditorialCopy title={title} pieces={firstText} locale={locale} />
+                        <EditorialCopy title={title} subtitle={subtitle} pieces={firstText} locale={locale} />
                     </div>
                 </section>
 
