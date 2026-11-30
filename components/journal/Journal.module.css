@@ -31,6 +31,7 @@
 
 .ratiowide { aspect-ratio: 16 / 9; }
 .ratiolandscape { aspect-ratio: 4 / 3; }
+.ratiolandscapePhoto { aspect-ratio: 3 / 2; }
 .ratioportrait { aspect-ratio: 3 / 4; }
 .ratioportraitWide { aspect-ratio: 4 / 5; }
 .ratiosquare { aspect-ratio: 1; }
@@ -1329,5 +1330,32 @@
   .editorialArticlePiece p,
   .editorialArticlePiece blockquote {
     font-size: 15px;
+  }
+}
+
+.editorialArticleSubtitle {
+  margin: 0;
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: clamp(16px, 1.3vw, 20px);
+  line-height: 1.25;
+}
+
+.editorialArticleMedia:has(> .ratiolandscapePhoto) {
+  display: grid;
+  align-items: center;
+}
+
+.editorialArticleMedia > .ratiolandscapePhoto {
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+
+.editorialArticleMedia .ratiolandscapePhoto .image {
+  object-fit: contain !important;
+}
+
+@media (max-width: 800px) {
+  .editorialArticleMedia:has(> .ratiolandscapePhoto) {
+    aspect-ratio: 3 / 2;
   }
 }

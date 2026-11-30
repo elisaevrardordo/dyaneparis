@@ -1,11 +1,12 @@
 import { journalEditorialDrafts } from './journalEditorialDrafts'
 import { michelRothArticle } from './journalMichelRoth'
+import { worldCaviarAwardsArticle } from './journalWorldCaviarAwards'
 
 export type JournalLocale = 'fr' | 'en'
 
 export type LocalizedText = Readonly<Record<JournalLocale, string>>
 
-export type JournalRatio = 'wide' | 'landscape' | 'portrait' | 'portraitWide' | 'square'
+export type JournalRatio = 'wide' | 'landscape' | 'landscapePhoto' | 'portrait' | 'portraitWide' | 'square'
 
 export type JournalImage = Readonly<{
     kind: 'image'
@@ -42,6 +43,7 @@ export type JournalBlock =
     | Readonly<{
         kind: 'text'
         heading?: LocalizedText
+        boldPhrase?: LocalizedText
         paragraphs: readonly LocalizedText[]
         width?: 'narrow' | 'medium'
       }>
@@ -90,6 +92,7 @@ export type JournalRelatedLink = Readonly<{
 export type JournalArticle = Readonly<{
     slug: string
     title: LocalizedText
+    subtitle?: LocalizedText
     seoTitle?: LocalizedText
     seoDescription?: LocalizedText
     excerpt: LocalizedText
@@ -506,6 +509,7 @@ const journalEstablishedArticles: readonly JournalArticle[] = [
 ] as const
 
 export const journalArticles: readonly JournalArticle[] = [
+    worldCaviarAwardsArticle,
     michelRothArticle,
     ...journalEditorialDrafts,
     ...journalEstablishedArticles,
