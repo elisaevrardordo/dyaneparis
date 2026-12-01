@@ -52,6 +52,7 @@ export default function StorefrontHome({ locale }: { locale: 'fr' | 'en' }) {
           <h2 className={s.heroTitle} id="home-universe-title">{universe.title}</h2>
           <p className={`${s.heroSubtitle} ${s.universeDescription}`}>{universe.description}</p>
           <Link className={`${s.heroSubtitle} ${s.universeLink}`} href={localizedPath(locale, storefront.universe.href)}>{universe.cta}</Link>
+          <Link className={`${s.heroSubtitle} ${s.universeLink}`} href={localizedPath(locale, '/presse')}>{en ? 'IN THE PRESS' : 'DANS LA PRESSE'}</Link>
         </div>
       </section>
     ),
