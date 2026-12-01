@@ -83,6 +83,19 @@ const coverage: PressEntry[] = [
     },
   },
   {
+    media: 'All Spirits & More',
+    title: {
+      fr: 'Dyane Paris : la Maison d’Art Liquide qui réunit cocktails et sculpture',
+      en: 'Dyane Paris: the House of Liquid Art that combines cocktails and sculpture',
+    },
+    url: { fr: 'https://allspiritsandmore.fr/dyane-paris/', en: 'https://allspiritsandmore.fr/en/dyane-paris/' },
+    date: '2026-07-14',
+    summary: {
+      fr: 'Adrien Bonetto présente la démarche de la Maison, ses pièces sur mesure et la collaboration avec Teo KayKay.',
+      en: 'Adrien Bonetto profiles the House, its bespoke pieces and its collaboration with Teo KayKay.',
+    },
+  },
+  {
     media: 'Les Chroniques du Luxe',
     title: 'Pourquoi le cocktail est devenu le nouveau laboratoire du luxe : sans-alcool, art liquide…',
     articleLanguage: 'fr',
