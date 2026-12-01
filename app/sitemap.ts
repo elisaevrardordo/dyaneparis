@@ -98,6 +98,7 @@ const productImagesBySlug: Record<string, string[]> = Object.fromEntries(
 
 const staticRoutes = [
     { path: '/galerie', priority: 0.7, changeFrequency: 'monthly' as const },
+    { path: '/presse', priority: 0.6, changeFrequency: 'monthly' as const },
     ...giftingSlugs.map((slug) => ({ path: `/${slug}`, priority: 0.7, changeFrequency: 'monthly' as const })),
     { path: '', priority: 1.0, changeFrequency: 'weekly' as const },
     { path: '/la-maison', priority: 0.8, changeFrequency: 'monthly' as const },
