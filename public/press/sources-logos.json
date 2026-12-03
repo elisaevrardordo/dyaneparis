@@ -1,0 +1,27 @@
+[
+  {
+    "file": "tableware.jpg",
+    "url": "https://tablewareinternational.com/wp-content/uploads/2020/03/Tableware-international-Logo.jpg",
+    "sha256": "86e8cc2f3d4898e24639c284595dec403dc2fae1cada1d70cdcd6fc31dedcadb"
+  },
+  {
+    "file": "all-spirits.webp",
+    "url": "https://allspiritsandmore.fr/wp-content/uploads/2026/03/logo-ASM.webp",
+    "sha256": "0ee4d2472832e0b1ca8bc8c4c9e2e90e89a578de967435c7439ab3f0f7cfa750"
+  },
+  {
+    "file": "chroniques.png",
+    "url": "https://chroniquesduluxe.com/wp-content/uploads/2026/01/cropped-07f44a83-6f86-4c0c-865e-f8d0ba9b79f3-1-249x120.png",
+    "sha256": "ae7e45fe7c4e1c2f175700afa04b17c4f166faeee1cf1666cdc8243961f0fd5b"
+  },
+  {
+    "file": "oniriq.png",
+    "url": "https://www.oniriq.fr/wp-content/uploads/2022/06/ONIRIQ_LOGO_hd.png",
+    "sha256": "7e35c530d226d1ff62f8221a1aed1ed7246238b54451c14bbaf4fa2678a4c556"
+  },
+  {
+    "file": "mixologie.png",
+    "url": "https://www.mixologie.fr/images/logo-mixologie.png",
+    "sha256": "b1abc243fe002f6b6142dc7bb1eeb100a01e94b17564819f4147ac2027efeb16"
+  }
+]
