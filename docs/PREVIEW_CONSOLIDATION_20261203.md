@@ -16,6 +16,8 @@ Base : version effectivement publiée, `148f8d631a5c4943f8089c3fd6ca7cd78a4f4586
 | Préservation de l’article publié | `0f93468`, `d5a2c96` | Leur objectif est conservé directement par la base de production ; pas de réintroduction d’un ancien instantané |
 | Autres versions historiques | performance, boutique Noël, structured data, anciennes refontes et snapshots locaux | Inventoriées ; les variantes antérieures ne remplacent pas le design et le paiement actuellement publiés |
 
+La branche configurée dans Netlify (`bc90fe1`) diverge du snapshot effectivement publié. La revue conserve ce dernier comme référence de contenu et réunit les deux historiques sans remettre en place une ancienne direction artistique. Les correctifs encore utiles de cette branche sont repris : pause des films de campagne hors écran/onglet, suppression de posters vidéo téléchargés en double, blocage des envois Resend en preview, restitution des initiales et finitions dans les confirmations commerciales et consigne de facture pour un cadeau. Ces données restent exclusivement commerciales et ne sont pas ajoutées aux événements analytiques.
+
 Les branches originales et le dossier habituel `/Users/elisaevrard/projects/dyaneparis` restent préservés. Les instantanés SEO/CRO de départ contiennent des modifications locales anciennes : seuls leurs correctifs pertinents ont été portés, pas leurs versions complètes. Les conflits panier/middleware ont été résolus en gardant la TVA manuelle et les protections du paiement actuelles. La présentation des prix en EUR est conservée.
 
 ## Vérification SEO
