@@ -1,4 +1,5 @@
 'use client'
+import { ProductTracking } from '@/components/analytics/Tracking'
 import { formatPrice } from '@/lib/formatPrice'
 import { fulfillmentForSku, preorderTerms, shopDeliveryTerms } from '@/lib/orders/fulfillment'
 
@@ -59,6 +60,7 @@ export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCart
   ]
 
   return <main className={`theme-page ${s.showcasePage}`} data-sculpture-product={sku || work.enquirySku}>
+    {sku && <ProductTracking sku={sku} />}
     <ProductShowcase items={photos} locale={locale} title={work.title}>
         <h1>{work.title}</h1>
         <p className={showcase.subtitle}>{no2 ? 'Basil Smash' : t('Inspiré du Pornstar Martini, 24 % vol.', 'Inspired by the Pornstar Martini, 24% vol.')} · {format}</p>

@@ -1,4 +1,6 @@
 'use client'
+import { trackCommerce } from '@/lib/analytics/client'
+import { PurchaseTracking } from '@/components/analytics/Tracking'
 import { formatPrice } from '@/lib/formatPrice'
 import { shippingAmount, shippingDescription, shippingDeliveryDescription } from '@/lib/shipping'
 import { fulfillmentForSku, preorderTerms, type Fulfillment } from '@/lib/orders/fulfillment'
@@ -231,6 +233,8 @@ export default function CartPage({ locale, manualVatEnabled = false }: { locale:
     const sameSku = others.filter(item => item.sku === line.sku).reduce((sum, item) => sum + item.quantity, 0)
     const next = quantity <= 0 ? others : cleanCart([...others, { ...line, quantity: Math.min(5 - sameSku, quantity) }])
     setItems(next)
+    if (quantity > line.quantity) trackCommerce('add_to_cart', [{ sku: line.sku, quantity: quantity - line.quantity }])
+    if (quantity < line.quantity) trackCommerce('remove_from_cart', [{ sku: line.sku, quantity: line.quantity - Math.max(0, quantity) }])
     setAnnouncement(quantity <= 0 ? t('Article retiré du panier.', 'Item removed from your bag.') : t('Quantité mise à jour.', 'Quantity updated.'))
   }
   function statusBlocksCheckout(fulfillment: Fulfillment) {
@@ -276,6 +280,7 @@ export default function CartPage({ locale, manualVatEnabled = false }: { locale:
       clearTimeout(timeout)
       await checkoutLoading.finish()
       controller.signal.throwIfAborted()
+      trackCommerce('begin_checkout', selection, `checkout/${attemptId}`)
       setPayment({ clientSecret: details.clientSecret, publishableKey: details.publishableKey, returnPath: details.returnPath, attemptId, fulfillment })
     } catch (cause) {
       clearTimeout(timeout)
@@ -428,6 +433,7 @@ export default function CartPage({ locale, manualVatEnabled = false }: { locale:
     {payment && <EmbeddedPayment key={payment.attemptId} locale={locale} clientSecret={payment.clientSecret} publishableKey={payment.publishableKey}
       attemptId={payment.attemptId} returnPath={payment.returnPath} fulfillmentNote={groupTerms(payment.fulfillment)} onClose={() => setPayment(null)} />}
     <PremiumLoader phase={checkoutLoading.phase} label={t('Ouverture de votre paiement sécurisé', 'Opening your secure checkout')} onCancel={() => checkoutRequest.current?.abort('cancel')} />
+    <PurchaseTracking order={verifiedOrder?.status === 'paid' ? verifiedOrder.order : null} />
     <Footer />
   </div>
 }

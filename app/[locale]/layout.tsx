@@ -1,6 +1,7 @@
 import '../globals.css'
 import type { Metadata, Viewport } from 'next'
-import { Analytics } from '@vercel/analytics/next'
+import Tracking from '@/components/analytics/Tracking'
+import { trackingConfig } from '@/lib/analytics/config'
 import AgeGate from '@/components/AgeGate'
 import SiteThemeShell from '@/components/layout/SiteThemeShell'
 import { InitialSiteLoader } from '@/components/layout/SiteLoader'
@@ -171,14 +172,14 @@ export default async function LocaleLayout({
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
                 />
             </head>
-            <body>
+            <body data-clarity-mask="true">
                 <NextIntlClientProvider messages={messages}>
                     <AgeGate currentLocale={locale} />
                     <InitialSiteLoader />
                     <SiteThemeShell catalogueOnly={shopMode() === 'closed'}>{children}</SiteThemeShell>
                     {legal}
                 </NextIntlClientProvider>
-                {process.env.VERCEL === '1' ? <Analytics /> : null}
+                <Tracking config={trackingConfig()} locale={locale} />
             </body>
         </html>
     )

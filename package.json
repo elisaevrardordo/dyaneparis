@@ -18,7 +18,8 @@
     "stripe:simulate": "node scripts/stripe-simulate.cjs",
     "orders:manage": "node scripts/orders-manage.cjs",
     "preview:local": "node scripts/preview-local.mjs",
-    "test:storefront": "node --test tests/storefront.test.cjs tests/concierge-project.test.cjs tests/cart.test.cjs tests/commerce-premium.test.cjs tests/gift-message.test.cjs tests/personalized-cart.test.cjs tests/stripe-checkout.test.cjs tests/site-seo-guards.test.cjs tests/image-rights.test.cjs tests/newsletter.test.cjs"
+    "test:storefront": "node --test tests/storefront.test.cjs tests/concierge-project.test.cjs tests/cart.test.cjs tests/commerce-premium.test.cjs tests/gift-message.test.cjs tests/personalized-cart.test.cjs tests/stripe-checkout.test.cjs tests/site-seo-guards.test.cjs tests/image-rights.test.cjs tests/newsletter.test.cjs",
+    "test:analytics": "node --test tests/analytics*.test.cjs"
   },
   "dependencies": {
     "@netlify/database": "2.0.3",
