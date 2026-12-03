@@ -1,4 +1,6 @@
 import EditorialImage from '@/components/editorial/EditorialImage'
+import Link from 'next/link'
+import { localizedPath } from '@/i18n/paths'
 import BespokeDetail from './BespokeDetail'
 import styles from './BespokeDetail.module.css'
 
@@ -64,6 +66,7 @@ export default function HauteMixologieSection({ locale }: { locale: string }) {
             <p className={styles.subtitle}>{text.collaborationSubtitle}</p>
             <p>{text.projectOpening} <strong>{text.projectName}</strong>{text.projectEnding}</p>
             <p>{text.projectClosing}</p>
+            <p><Link href={localizedPath(locale, '/sur-mesure')}>{language === 'en' ? 'Explore the bespoke recipes' : 'Découvrir les recettes sur mesure'}</Link></p>
           </div>
         </section>
       }

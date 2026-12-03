@@ -3,3 +3,6 @@
 @media(min-width:1800px){.info{padding-top:60px}.galleryImage{height:80svh}}
 
 .showcasePage{padding-top:var(--header-height,112px);background:#fff;color:#202020}
+.offerFacts{font-size:13px;line-height:1.6;color:#30302c;margin:0 0 16px}
+.mobilePurchase{display:none}
+@media(max-width:900px){.showcasePage{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}.mobilePurchase{position:fixed;bottom:0;left:0;right:0;z-index:40;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));font:300 12px/1.5 var(--font-cart-sans),sans-serif}.mobilePurchase a{display:flex;align-items:center;justify-content:center;min-height:48px;min-width:112px;padding:12px;background:#171717;color:#fff;text-decoration:none}.mobilePurchase a:focus-visible{outline:2px solid #6b1a2a;outline-offset:3px}}

@@ -9,6 +9,7 @@ export const bodoni = localFont({
     ],
     variable: '--font-bodoni',
     display: 'swap',
+    preload: false,
     adjustFontFallback: false,
 })
 
@@ -16,6 +17,7 @@ export const playfair = localFont({
     src: [{ path: './fonts/playfair-display-400-normal.ttf', weight: '400', style: 'normal' }],
     variable: '--font-playfair',
     display: 'swap',
+    preload: false,
     adjustFontFallback: false,
 })
 

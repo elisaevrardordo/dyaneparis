@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import EditorialImage from '@/components/editorial/EditorialImage'
 import Link from 'next/link'
 import DiscoveryLinks from '@/components/discovery/DiscoveryLinks'
 import EditorialEmblem from '@/components/editorial/EditorialEmblem'
@@ -75,7 +75,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
             {galleryImages.filter((image) => image.gallerySection === category).map((image) => {
               return <figure key={image.id}>
                 <a className={styles.imageFrame} href={image.url} aria-label={language === 'en' ? `View original: ${image.title.en}` : `Voir l’original : ${image.title.fr}`}>
-                  <Image src={image.url} alt={image.alt[language]} fill sizes="(max-width: 700px) 100vw, 33vw" />
+                  <EditorialImage src={image.url} alt={image.alt[language]} fill sizes="(max-width: 700px) 100vw, 33vw" />
                 </a>
                 <figcaption>
                   <h3>{image.title[language].replace(/[–—]/g, '-').toLocaleUpperCase(language)}</h3>

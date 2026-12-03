@@ -2,7 +2,9 @@
 
 import EditorialImage from '@/components/editorial/EditorialImage'
 import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import ProductLightbox, { type ProductGalleryMedia } from './ProductLightbox'
+import dynamic from 'next/dynamic'
+import type { ProductGalleryMedia } from './ProductLightbox'
+const ProductLightbox = dynamic(() => import('./ProductLightbox'), { ssr: false })
 import { cartFontVariables } from '@/components/cart/fonts'
 import { cloudinaryVideo, cloudinaryVideoPoster } from '@/lib/cloudinary'
 import s from './ProductShowcase.module.css'

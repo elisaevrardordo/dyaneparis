@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent 
 import { createPortal } from 'react-dom'
 import { cartFontVariables } from './fonts'
 import styles from './EmbeddedPayment.module.css'
+import AlcoholNotice from '@/components/legal/AlcoholNotice'
 
 type Address = { name: string; address: { country: string; line1: string; line2: string | null; city: string; postal_code: string; state: string } }
 type Amount = { amount: string; minorUnitsAmount: number }
@@ -311,8 +312,10 @@ export default function EmbeddedPayment({ locale, clientSecret, publishableKey, 
             aria-label={en ? 'Close payment' : 'Fermer le paiement'}>×</button>
         </header>
         <div className={styles.content}>
+          <AlcoholNotice inline />
           {fulfillmentNote && <p className={styles.note}>{fulfillmentNote}</p>}
           {fatal && <p role="alert" className={styles.error}>{en ? 'Payment is temporarily unavailable. Your bag is saved.' : 'Le paiement est momentanément indisponible. Votre panier est conservé.'}</p>}
+          {(fatal || error) && <p className={styles.note}>{en ? 'If you opened this page in Instagram, try opening it in Safari or Chrome. You may need to select your items again in the other browser. The Concierge can help.' : 'Si cette page est ouverte dans Instagram, essayez de l’ouvrir dans Safari ou Chrome. Vous devrez peut-être refaire votre sélection dans cet autre navigateur. La Conciergerie peut vous accompagner.'}</p>}
           <form hidden={!!summary || fatal} aria-busy={!ready} onSubmit={confirmShipping}>
             <h3 ref={addressTitle} tabIndex={-1}>{en ? 'Delivery address' : 'Adresse de livraison'}</h3>
             <div ref={addressMount} />

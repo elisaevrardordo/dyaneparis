@@ -26,6 +26,7 @@ export default function Footer() {
       { label: t('Contacter la Maison', 'Contact the House'), href: '/contact' },
       { label: t('Questions fréquentes', 'Frequently asked questions'), href: '/faq' },
       { label: t('Cadeaux & Entreprises', 'Gifts & Corporate'), href: '/offrir-un-cocktail-de-luxe' },
+      { label: t('Cadeaux de Noël', 'Christmas gifts'), href: '/cadeaux-noel-cocktails-luxe' },
     ] },
     { title: t('La Maison Dyane', 'The House of Dyane'), links: [
       { label: t('Notre Histoire', 'Our Story'), href: '/la-maison' },

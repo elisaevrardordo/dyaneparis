@@ -14,7 +14,7 @@ const faqs = [
     },
     {
         question: "COMMENT SE DÉGUSTE UNE CRÉATION DYANE ?",
-        reponse: "Nos créations se dégustent froides, idéalement entre 6°C et 8°C. Vous pouvez les servir directement sur glace ou en cocktail. L'expérience Dyane est avant tout rituelle, laissant place à l'émotion avant toute analyse.",
+        reponse: "Dyane Paris propose des cocktails prêts à servir. Pour les consignes de service propres à votre composition et à votre format, consultez l’étiquette et contactez la Conciergerie avant commande.",
     },
     {
         question: "CHAQUE FLACON EST-IL UNIQUE ?",
@@ -22,7 +22,7 @@ const faqs = [
     },
     {
         question: "PEUT-ON CONSERVER LA BOUTEILLE APRÈS DÉGUSTATION ?",
-        reponse: "Une création Dyane peut se conserver plusieurs années avant ouverture, dans un endroit sec et à l'abri de la lumière.\n\nAprès ouverture, nous recommandons de la consommer dans un délai de quatre mois afin de préserver l'équilibre aromatique.",
+        reponse: "Après dégustation, la sculpture en porcelaine peut être conservée comme objet décoratif. Pour conserver le cocktail avant et après ouverture, suivez les indications de son étiquette ; la Conciergerie vous confirme les conditions de votre référence avant commande.",
     },
     {
         question: "PEUT-ON OFFRIR OU PERSONNALISER UNE CRÉATION DYANE ?",
@@ -30,7 +30,7 @@ const faqs = [
     },
     {
         question: "COMBIEN DE TEMPS PEUT-ON CONSERVER UNE CRÉATION DYANE ?",
-        reponse: "Les créations Dyane bénéficient d'une DLC de 15 mois.\n\nUne fois ouverte, nous recommandons une consommation dans les 3 mois, à conserver à l'abri de la lumière et de la chaleur.",
+        reponse: "Les conditions et durées de conservation dépendent de la composition et de son étiquetage. La Conciergerie vous communique les indications vérifiées de votre référence et de votre format avant commande. Suivez les consignes figurant sur le flacon.",
     },
 ]
 

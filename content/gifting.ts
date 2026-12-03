@@ -7,7 +7,7 @@ type Copy = {
   eyebrow: string
   heading: string
   intro: string
-  sections: { title: string; paragraphs: string[] }[]
+  sections: { title: string; paragraphs: string[]; detail?: 'formats' | 'personalisation' }[]
   concierge: string
 }
 
@@ -17,53 +17,39 @@ export const giftingPages: Record<GiftingSlug, { imageIds: [string, string, stri
   'cadeaux-noel-cocktails-luxe': {
     imageIds: ['no1', 'no2-portrait', 'maison-service', 'cadeau'],
     fr: {
-      title: 'Cadeaux de Noël : cocktails d’exception en porcelaine',
-      description: 'Pour Noël, offrir un cocktail Dyane Paris dans une sculpture en porcelaine peinte à la main : une dégustation, un objet et un souvenir à conserver.',
+      title: 'Noël 2026 : cocktail en sculpture de porcelaine · 1,5 L · 185 EUR',
+      description: 'Découvrez les sculptures en porcelaine Dyane Paris pour Noël, les formats de cocktails prêts à servir, la personnalisation et les modalités de commande.',
       eyebrow: 'NOËL · L’ART D’OFFRIR',
-      heading: 'Une œuvre à offrir',
-      intro: 'À Noël, une attention peut commencer par une dégustation et se prolonger dans un objet. Dyane Paris imagine des cocktails d’exception prêts à servir, présentés dans des sculptures en porcelaine peintes à la main.',
+      heading: 'Une sculpture à offrir pour Noël',
+      intro: 'Pour Noël, Dyane Paris réunit un cocktail prêt à servir et une sculpture en porcelaine peinte à la main. Après le service, la sculpture peut être conservée comme objet décoratif.',
       sections: [
-        { title: 'Pour qui aime les cocktails et les beaux objets', paragraphs: [
-          'À une personne qui aime les cocktails, on peut offrir une composition à partager plutôt qu’une bouteille de spiritueux classique. Le cocktail prêt à servir apporte une expérience déjà composée ; la sculpture introduit un autre rapport à l’objet.',
-          'Cette idée de cadeau de Noël s’adresse à un destinataire majeur qui apprécie autant la mixologie que l’art de recevoir. Le choix se fait selon ses goûts, son intérieur et la façon dont il aime partager un moment.',
+        { title: 'Choisir la composition et le format', detail: 'formats', paragraphs: [
+          'Consultez les fiches des créations pour retrouver les compositions et les caractéristiques de chaque format.',
         ] },
-        { title: 'Deux expressions de la Maison', paragraphs: [
-          'Dyane No.1 réinterprète le Pornstar Martini autour d’une vodka artisanale française infusée à la vanille, du fruit de la passion et d’une touche de framboise sauvage. Une composition fruitée, pensée dans le langage de la Maison d’Art Liquide.',
-          'Dyane No.2 accueille le Basil Smash : gin, sirop maison de basilic et yuzu, liqueur de sureau sauvage, sour maison. Cette expression végétale constitue un autre point de départ pour choisir un cadeau selon les préférences du destinataire.',
+        { title: 'Personnaliser la sculpture', detail: 'personalisation', paragraphs: [
+          'Les pièces personnalisables peuvent recevoir des initiales. La Conciergerie précise les finitions disponibles et le délai de réalisation pour la pièce choisie.',
         ] },
-        { title: 'Une autre attention qu’une bouteille de champagne', paragraphs: [
-          'Le champagne accompagne naturellement les fêtes. Une création Dyane propose une autre intention : offrir un cocktail composé et une présence sculpturale. Il ne s’agit pas de remplacer un rituel, mais d’en imaginer un autre pour la personne à qui l’on pense.',
-          'Après dégustation, le flacon en porcelaine demeure. Il peut rejoindre un intérieur ou une collection et conserver la mémoire du geste qui l’a offert.',
-        ] },
-        { title: 'Préparer son cadeau de Noël', paragraphs: [
-          'Les œuvres sont proposées sur commande auprès de la Conciergerie. Pour une date de remise souhaitée, faites préciser la disponibilité, les conditions d’expédition et le délai de réalisation avant de confirmer votre choix.',
-          'Une personnalisation éventuelle se discute en amont. La Maison étudie le projet selon la pièce, la quantité et le calendrier ; aucune livraison avant Noël ne doit être présumée sans confirmation.',
+        { title: 'Préparer la remise ou la livraison', paragraphs: [
+          'Indiquez à la Conciergerie le format, la destination et la date de remise souhaitée. Elle vous confirme la disponibilité de la pièce et les modalités de livraison avant la commande.',
         ] },
       ],
       concierge: 'ÉCHANGER AVEC LA CONCIERGERIE POUR NOËL',
     },
     en: {
-      title: 'Christmas gifts: exceptional cocktails in porcelain',
-      description: 'Give a Dyane Paris cocktail in a hand-painted porcelain sculpture for Christmas: a tasting experience, an object and a lasting memory.',
+      title: 'Christmas 2026: cocktail in a porcelain sculpture · 1.5 L · 185 EUR',
+      description: 'Discover Dyane Paris porcelain sculptures for Christmas, ready-to-serve cocktail sizes, personalisation and ordering details.',
       eyebrow: 'CHRISTMAS · THE ART OF GIVING',
-      heading: 'A work to give',
-      intro: 'At Christmas, a thoughtful gift can begin with a tasting experience and live on as an object. Dyane Paris creates exceptional ready-to-serve cocktails presented in hand-painted porcelain sculptures.',
+      heading: 'A porcelain sculpture for Christmas',
+      intro: 'For Christmas, Dyane Paris pairs a ready-to-serve cocktail with a hand-painted porcelain sculpture. The sculpture can be kept as a decorative object after serving.',
       sections: [
-        { title: 'For someone who loves cocktails and beautiful objects', paragraphs: [
-          'For a cocktail enthusiast, a composed drink to share offers an alternative to a conventional bottle of spirits. The ready-to-serve cocktail brings a finished composition, while the sculpture creates a different relationship with the object.',
-          'This Christmas gift is intended for an adult who appreciates mixology as much as entertaining. Consider their taste, their home and the way they like to share a moment.',
+        { title: 'Choose the cocktail and size', detail: 'formats', paragraphs: [
+          'Explore each creation for cocktail ingredients and details about the available formats.',
         ] },
-        { title: 'Two expressions of the House', paragraphs: [
-          'Dyane No.1 reinterprets the Pornstar Martini with artisanal French vodka infused with vanilla, passion fruit and a touch of wild raspberry. A fruit-led composition in the language of the House of Liquid Art.',
-          'Dyane No.2 holds the Basil Smash: gin, house-made basil and yuzu syrup, wild elderflower liqueur and house-made sour. This botanical expression offers another way to choose a gift around its recipient’s preferences.',
+        { title: 'Personalise the sculpture', detail: 'personalisation', paragraphs: [
+          'Initials can be added to selected pieces. The Concierge can confirm the finishes and lead time for your chosen creation.',
         ] },
-        { title: 'A different gesture from a bottle of champagne', paragraphs: [
-          'Champagne has its place in the festive season. A Dyane creation offers a different intention: a composed cocktail and a sculptural presence. The idea is to imagine a ritual for the person you have in mind.',
-          'After tasting, the porcelain vessel remains. It can become part of a home or collection and hold the memory of the gesture behind the gift.',
-        ] },
-        { title: 'Planning a Christmas gift', paragraphs: [
-          'Works are available to order through the Concierge. If you have a particular date in mind, confirm availability, shipping conditions and production timing before finalising your choice.',
-          'Possible personalisation should be discussed in advance. The House considers the piece, quantity and calendar; delivery before Christmas must be confirmed individually.',
+        { title: 'Plan gifting or delivery', paragraphs: [
+          'Share the size, destination and date you have in mind with the Concierge. Availability and delivery arrangements will be confirmed before you order.',
         ] },
       ],
       concierge: 'DISCUSS A CHRISTMAS GIFT WITH THE CONCIERGE',

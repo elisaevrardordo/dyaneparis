@@ -10,5 +10,7 @@ export const routing = defineRouting({
     // Locale is encoded by the URL. Disabling detection and the locale cookie
     // avoids non-canonical redirects and a Set-Cookie header on editorial pages.
     localeDetection: false,
+    // HTML metadata and sitemap are authoritative, including paginated URLs.
+    alternateLinks: false,
     localeCookie: false,
 })

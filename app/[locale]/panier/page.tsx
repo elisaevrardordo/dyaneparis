@@ -5,10 +5,14 @@ import CartPage from '@/components/cart/CartPage'
 import { cartFontVariables } from '@/components/cart/fonts'
 import { localizedPath } from '@/i18n/paths'
 import { configuredManualVat, shopMode } from '@/lib/stripe/config'
+import { localizedUrl } from '@/lib/seo'
 import styles from '@/components/cart/CartPage.module.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Mon panier', robots: { index: false, follow: false } }
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params
+  return { title: locale === 'en' ? 'My shopping bag' : 'Mon panier', robots: { index: false, follow: true }, alternates: { canonical: localizedUrl(locale, '/panier'), languages: {} } }
+}
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   const en = locale === 'en'

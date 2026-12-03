@@ -60,3 +60,19 @@ export function availabilityLabel(offer: PublicOffer, locale: string) {
     }
     return labels[offer.availability][locale === 'en' ? 1 : 0]
 }
+
+// A public offer is derived from the same verified summary as checkout. Test or
+// closed modes, unverified stock and incomplete/failed checks publish no Offer.
+export function verifiedCatalogueOffer(input: {
+    mode: 'closed' | 'sandbox' | 'live'; sku: string; amount: number; url: string
+    preorder: boolean
+    summary: { mode?: string; stockVerified: boolean; checkoutAvailable: boolean; limits: Record<string, number> }
+}): PublicOffer | null {
+    const { summary, sku } = input
+    if (input.mode !== 'live' || summary.mode !== 'live' || !summary.stockVerified || !summary.checkoutAvailable
+        || !Number.isInteger(summary.limits[sku]) || summary.limits[sku] < 1
+        || !Number.isSafeInteger(input.amount) || input.amount <= 0) return null
+    const offer: PublicOffer = { price: (input.amount / 100).toFixed(2), priceCurrency: 'EUR',
+        availability: input.preorder ? 'PreOrder' : 'InStock', url: input.url }
+    return getPublicOffer(sku, 'fr', { open: true, offers: { [sku]: { fr: offer } } })
+}

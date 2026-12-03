@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { journalIndexPath } from '@/lib/journalSeo'
 import { journalText } from '@/content/journal'
 import { journalArchives, journalCategory, journalFilters, journalFilterLabel, journalIndexTitle, journalSelection } from '@/content/journalPresentation'
 import { localizedPath } from '@/i18n/paths'
@@ -10,12 +11,7 @@ export default function JournalIndex({ locale, category, page: requestedPage }: 
   const en = locale === 'en'
   const selection = journalSelection(category, requestedPage)
   const path = (href: string) => localizedPath(locale, href)
-  const indexUrl = (filter: string, page = 1) => {
-    const query = new URLSearchParams()
-    if (filter !== 'all') query.set('rubrique', filter)
-    if (page > 1) query.set('page', String(page))
-    return `${path('/le-journal')}${query.size ? `?${query}` : ''}`
-  }
+  const indexUrl = (filter: string, page = 1) => path(journalIndexPath(filter, page))
   const article = selection.featured && journalArchives.find(article => `/le-journal/${article.slug}` === selection.featured?.href)
   const date = article?.datePublished
   return <main className={`${styles.page} ${cartFontVariables}`} lang={locale}>

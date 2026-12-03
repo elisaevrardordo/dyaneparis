@@ -15,7 +15,7 @@ export default function AgeGate({ currentLocale }: { currentLocale: string }) {
         try {
             const confirmed = sessionStorage.getItem('age-confirmed')
             sessionStorage.removeItem('age-lang')
-            setVisible(!confirmed)
+            setVisible(confirmed !== 'true')
         } catch {
             // Keep verification available when session storage is disabled.
         }
@@ -46,8 +46,8 @@ export default function AgeGate({ currentLocale }: { currentLocale: string }) {
         yes: lang === 'fr' ? "J'ai l'âge légal" : 'I Am of Legal Age',
         no: lang === 'fr' ? "Je n'ai pas l'âge légal" : 'I Am Not of Legal Age',
         legal: lang === 'fr'
-            ? <>En accédant, vous confirmez être majeur et acceptez nos <a href={localizedPath(lang, '/confidentialite')} style={{ color: '#999', textDecoration: 'underline' }}>Conditions d'utilisation</a>.</>
-            : <>By entering, you confirm you are of legal drinking age and agree to our <a href={localizedPath(lang, '/confidentialite')} style={{ color: '#999', textDecoration: 'underline' }}>Terms of Use and Privacy Policy</a>.</>,
+            ? <>En accédant, vous confirmez être majeur et pouvez consulter notre <a href={localizedPath(lang, '/confidentialite')} style={{ color: '#999', textDecoration: 'underline' }}>Politique de confidentialité</a>.</>
+            : <>By entering, you confirm you are of legal drinking age and can read our <a href={localizedPath(lang, '/confidentialite')} style={{ color: '#999', textDecoration: 'underline' }}>Privacy Policy</a>.</>,
     }
 
     return (

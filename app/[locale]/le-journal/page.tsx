@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import JournalIndex from '@/components/journal/JournalIndex'
+import { journalSelection } from '@/content/journalPresentation'
+import { journalIndexPath } from '@/lib/journalSeo'
 import {
     breadcrumbJsonLd,
     buildPageMetadata,
@@ -10,21 +12,25 @@ import {
 } from '@/lib/seo'
 
 export async function generateMetadata({
-    params,
+    params, searchParams,
 }: {
     params: Promise<{ locale: string }>
+    searchParams: Promise<{ rubrique?: string | string[]; page?: string | string[] }>
 }): Promise<Metadata> {
     const { locale } = await params
     const en = locale === 'en'
-
-    return buildPageMetadata({
+    const query = await searchParams
+    const selection = journalSelection(query.rubrique, query.page)
+    const pageSuffix = selection.page > 1 ? ` — Page ${selection.page}` : ''
+    const metadata = buildPageMetadata({
         locale,
-        path: '/le-journal',
-        title: en ? 'The Journal - Art, cocktails and encounters | Dyane Paris' : 'Le Journal - Art, cocktails et rencontres | Dyane Paris',
+        path: journalIndexPath(selection.filter, selection.page),
+        title: (en ? 'The Journal - Art, cocktails and encounters' : 'Le Journal - Art, cocktails et rencontres') + pageSuffix + ' | Dyane Paris',
         description: en ? 'Encounters, craftsmanship and creations: the Dyane Paris Journal explores art, porcelain, signature cocktails and the art of hosting.' : 'Rencontres, savoir-faire et créations : le Journal de Dyane Paris explore l’art, la porcelaine, les cocktails d’auteur et l’art de recevoir.',
         image: seoImages.journal,
         absoluteTitle: true,
     })
+    return { ...metadata, ...(selection.filter !== 'all' ? { robots: { index: false, follow: true, googleBot: { index: false, follow: true } } } : {}) }
 }
 
 export default async function LeJournalPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ rubrique?: string | string[]; page?: string | string[] }> }) {
@@ -32,7 +38,8 @@ export default async function LeJournalPage({ params, searchParams }: { params: 
     const query = await searchParams
     const category = typeof query.rubrique === 'string' ? query.rubrique : undefined
     const requestedPage = typeof query.page === 'string' ? query.page : undefined
-    const pageUrl = localizedUrl(locale, '/le-journal')
+    const selection = journalSelection(category, requestedPage)
+    const pageUrl = localizedUrl(locale, journalIndexPath(selection.filter, selection.page))
     const jsonLd = {
         '@context': 'https://schema.org',
         '@graph': [

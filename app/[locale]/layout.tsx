@@ -121,6 +121,10 @@ export async function generateMetadata({
             template: '%s | Dyane Paris',
         },
         applicationName: 'Dyane Paris',
+        verification: {
+            google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+            other: process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : {},
+        },
         authors: [{ name: 'Dyane Paris', url: SITE_URL }],
         creator: 'Dyane Paris',
         publisher: 'Dyane Paris',

@@ -98,7 +98,7 @@ export default function PersonalizationDrawer({ product, locale, open, onClose, 
     if (!purchasable) { setEnquiry(true); return }
     const success = await cart.add(product.sku, { initials, finish }, false)
     if (success) { setAdded(true); setError('') }
-    else setError(en ? 'Availability could not be confirmed. Check your bag (five pieces per format maximum) and try again.' : 'Disponibilité non confirmée. Vérifiez votre panier (cinq pièces par format maximum) puis réessayez.')
+    else setError(en ? 'Availability could not be confirmed. Your bag is preserved. Please try again or contact the Concierge.' : 'La disponibilité n’a pas pu être confirmée. Votre panier est conservé. Réessayez ou contactez la Conciergerie.')
   }
 
   if (!mounted) return null
@@ -129,7 +129,7 @@ export default function PersonalizationDrawer({ product, locale, open, onClose, 
             <input ref={initialsInput} id={`initials-${product.sku}`} value={initials} onChange={event => { setInitials(normalizeInitials(event.target.value)); setError('') }} maxLength={3} required pattern="[A-Z]{1,3}" autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-describedby={`initials-help-${product.sku}`} />
             <p id={`initials-help-${product.sku}`}>{en ? 'Max. 3 letters' : 'Max. 3 lettres'}</p>
           </div>
-          <p className={s.error} role="alert">{error}</p>
+          <p className={s.error} role="alert">{error}{error && <> <Link href={localizedPath(locale, '/contact')}>{en ? 'Contact the Concierge' : 'Contacter la Conciergerie'}</Link></>}</p>
           <button type="submit" className={s.addToBag} disabled={purchasable && (cart.adding || !cart.loaded)} aria-busy={purchasable && cart.adding}>
             <span>{purchasable && <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="M5 8h14v13H5zM8 8V6a4 4 0 0 1 8 0v2" /></svg>}{conciergeOnly ? (en ? 'Contact the Concierge' : 'Contacter la Conciergerie') : !purchasable ? (en ? 'REQUEST THIS PERSONALISATION' : 'DEMANDER CETTE PERSONNALISATION') : (en ? 'ADD TO BAG' : 'AJOUTER AU PANIER')}</span>
             <span>{product.amount === null ? (en ? 'On request' : 'Sur demande') : money}</span>
