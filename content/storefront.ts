@@ -81,6 +81,16 @@ export const storefront = {
         boutique: {
           ...image('/home/shop/dyane-paris-dyane-no2-cocktail-haute-mixologie.webp', 'Gros plan du cocktail Dyane No.2 garni de fleurs'),
           altEn: 'Close-up of the Dyane No.2 cocktail garnished with flowers',
+          introduction: [
+            'Chaque composition Dyane Paris est une rencontre entre l’art de la mixologie française et la recherche d’accords aromatiques singuliers.',
+            'Élaborés avec des mixologues, nos cocktails d’auteur haut de gamme, prêts à servir, associent des ingrédients soigneusement sélectionnés à des recettes originales et équilibrées.',
+            'Présentées dans des sculptures en porcelaine peintes à la main, nos créations invitent à une nouvelle manière de déguster le cocktail.',
+          ],
+          introductionEn: [
+            'Each Dyane Paris composition brings together the art of French mixology and the exploration of distinctive aromatic pairings.',
+            'Developed with mixologists, our premium, ready-to-serve signature cocktails combine carefully selected ingredients with original, balanced recipes.',
+            'Presented in hand-painted porcelain sculptures, our creations invite you to discover a new way to enjoy cocktails.',
+          ],
         },
       },
       {
@@ -91,6 +101,16 @@ export const storefront = {
         boutique: {
           ...image('/home/shop/dyane-paris-dyane-no1-visage-sculpture-porcelaine.webp', 'Gros plan du visage de la sculpture en porcelaine Dyane No.1'),
           altEn: 'Close-up of the face of the Dyane No.1 porcelain sculpture',
+          introduction: [
+            'Inspirées de Diane chasseresse, les sculptures en porcelaine Dyane Paris incarnent la rencontre entre l’art, le design et la gastronomie.',
+            'Peintes à la main et personnalisables, elles renferment des cocktails d’auteur avant de devenir de véritables objets de collection.',
+            'Pensées pour sublimer les arts de la table, ces créations singulières s’offrent, se partagent et se conservent.',
+          ],
+          introductionEn: [
+            'Inspired by Diana the huntress, Dyane Paris porcelain sculptures bring together art, design and gastronomy.',
+            'Hand-painted and customisable, they hold signature cocktails before becoming true collectors’ pieces.',
+            'Designed to enhance the art of the table, these distinctive creations are made to be given, shared and kept.',
+          ],
         },
       },
     ],

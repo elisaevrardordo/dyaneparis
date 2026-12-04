@@ -59,7 +59,7 @@ export default async function BoutiquePage({ params }: BoutiqueProps) {
             alt={en ? photo.boutique.altEn : photo.boutique.alt}
             fill
             priority
-            sizes="(max-width: 768px) calc(100vw - 32px), 65vw"
+            sizes="(max-width: 768px) calc(100vw - 32px), 60vw"
             className={styles.boutiqueImage}
           />
         </div>
@@ -67,6 +67,9 @@ export default async function BoutiquePage({ params }: BoutiqueProps) {
           <p className={styles.boutiqueLabel}>{en ? 'Shop' : 'Boutique'}</p>
           <h1 className={styles.boutiqueTitle} id="boutique-title">{en ? photo.titleEn : photo.title}</h1>
           <p className={styles.boutiqueSubtitle}>{en ? photo.subtitleEn : photo.subtitle}</p>
+          <div className={styles.boutiqueIntroduction}>
+            {(en ? photo.boutique.introductionEn : photo.boutique.introduction).map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+          </div>
         </header>
       </section>
       <section id="boutique-products" className={styles.grid} aria-label={en ? 'Shop the collection' : 'Les œuvres de la boutique'}>
