@@ -1,4 +1,5 @@
 'use client'
+import { trackContact } from '@/lib/analytics/client'
 import { useRef, useState } from 'react'
 import { emptyProject, type ConciergeProject } from '@/lib/personalization/project'
 import s from './BespokeEnquiry.module.css'
@@ -25,6 +26,7 @@ export default function BespokeEnquiry({ locale, initialMessage = '', className 
       const response = await fetch('/api/concierge-project', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project, locale, source: 'bespoke', submissionId: attempt.current.id, website: String(values.get('website') || '') }) })
       const result = await response.json()
       if (!response.ok || result.ok !== true || !result.id) throw Error('unavailable')
+      trackContact('bespoke', attempt.current!.id)
       setSent(true)
     } catch { setError(t('Votre demande n’a pas pu être transmise. Votre texte est conservé ici. Écrivez à conciergerie@dyaneparis.com ou réessayez plus tard.', 'Your enquiry could not be sent. Your text is kept here. Email conciergerie@dyaneparis.com or try again later.')) }
     finally { setBusy(false) }

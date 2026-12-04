@@ -1,4 +1,5 @@
 'use client'
+import { trackContact } from '@/lib/analytics/client'
 
 import Image from 'next/image'
 import Link from 'next/link'
@@ -45,6 +46,7 @@ export default function BespokeGift({ locale }: { locale: 'fr' | 'en' }) {
         body: JSON.stringify({ project, locale, website, submissionId: attempt.current.id }) })
       const result = await response.json()
       if (!response.ok || result.ok !== true || typeof result.id !== 'string' || !result.id) throw new Error('delivery')
+      trackContact('personalization', result.id)
       setSent(true)
       requestAnimationFrame(() => titleRef.current?.focus())
     } catch {

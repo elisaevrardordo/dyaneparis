@@ -30,6 +30,6 @@ export function finishLabel(finish: Personalization['finish'], locale: string = 
 
 export function personalizationNotice(locale: string) {
   return locale === 'en'
-    ? 'Personalised products cannot be returned or exchanged.'
-    : 'Les produits personnalisés ne peuvent ni être retournés ni échangés.'
+    ? 'The right of withdrawal does not apply to personalised products. Statutory guarantees still apply. See the terms of sale.'
+    : 'Le droit de rétractation ne s’applique pas aux produits personnalisés. Les garanties légales restent applicables. Consultez les conditions de vente.'
 }

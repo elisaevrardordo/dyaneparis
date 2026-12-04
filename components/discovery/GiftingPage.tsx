@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { cartProducts } from '@/components/cart/catalog'
+import { fulfillmentForSku, preorderTerms } from '@/lib/orders/fulfillment'
 import { cartFontVariables } from '@/components/cart/fonts'
 import EditorialPhotoStrip from '@/components/editorial/EditorialPhotoStrip'
 import story from '@/components/editorial/EditorialStory.module.css'
@@ -8,6 +10,7 @@ import { localizedPath } from '@/i18n/paths'
 import { breadcrumbJsonLd, buildPageMetadata, imageObject, localizedUrl, ORGANIZATION_ID, serializeJsonLd, WEBSITE_ID } from '@/lib/seo'
 import DiscoveryLinks from './DiscoveryLinks'
 import styles from './Discovery.module.css'
+import ChristmasLanding from './ChristmasLanding'
 
 export async function giftingMetadata(slug: GiftingSlug, params: Promise<{ locale: string }>) {
   const { locale } = await params
@@ -47,6 +50,10 @@ export default async function GiftingPage({ slug, params }: { slug: GiftingSlug;
     ['/experiences', language === 'en' ? 'Experiences' : 'Expériences'],
     ['/galerie', language === 'en' ? 'Official gallery' : 'Galerie officielle'],
   ]
+  if (slug === 'cadeaux-noel-cocktails-luxe') return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+    <ChristmasLanding locale={language} />
+  </>
   return (
     <main className={`${styles.giftingPage} ${story.story} ${cartFontVariables}`} aria-labelledby="gifting-title">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
@@ -59,6 +66,19 @@ export default async function GiftingPage({ slug, params }: { slug: GiftingSlug;
         {copy.sections.map((section) => <section key={section.title} className={styles.giftingSection}>
           <h2>{section.title}</h2>
           {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          {section.detail === 'formats' && (
+            <ul>
+              {cartProducts.filter((product) => product.href.startsWith('/sculptures/')).map((product) => (
+                <li key={product.sku}>
+                  <Link href={localizedPath(locale, product.href)}>{product.name} · {product.format}</Link>
+                  {fulfillmentForSku(product.sku) === 'preorder' ? <> {preorderTerms(language, false)}</> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          {section.detail === 'personalisation' && (
+            <Link href={localizedPath(locale, '/personnalisables')}>{language === 'en' ? 'Explore personalisable works' : 'Découvrir les pièces personnalisables'}</Link>
+          )}
         </section>)}
       </article>
       <EditorialPhotoStrip

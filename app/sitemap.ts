@@ -2,18 +2,16 @@ import type { MetadataRoute } from 'next'
 import { produits } from '@/components/data/productDetails'
 import { products } from '@/components/data/products'
 import { journalPublishedArticles, type JournalMedia } from '@/content/journal'
-import { journalIndexStories } from '@/content/journalIndex'
+import { journalSelection } from '@/content/journalPresentation'
 import { articleImages as renderedArticleImages } from '@/content/journalImages'
 import { oeuvreChapters, type OeuvreChapter } from '@/content/oeuvres'
-import { maisonMedia, maisonGalleries, fabricationFilm, fabricationGalleries } from '@/content/editorialMedia'
 import { getEditorialPage } from '@/content/editorialPages'
-import type { DyaneEditorialMedia } from '@/components/editorial/DyaneEditorialPage'
-import { officialEditorialMedia } from '@/content/officialImages'
 import { sculpturePages, storefront } from '@/content/storefront'
 import { bespokeMixology } from '@/content/bespokeMixology'
 import { officialImageUrl } from '@/content/officialImages'
 import { galleryImages } from '@/content/galleryImages'
 import { giftingImages, giftingSlugs } from '@/content/gifting'
+import { personalizableWorks } from '@/lib/personalization/catalog'
 
 const BASE = 'https://www.dyaneparis.com'
 const locales = ['fr', 'en'] as const
@@ -31,12 +29,10 @@ function articleImages(article: (typeof journalPublishedArticles)[number]) {
     return uniqueImages(renderedArticleImages(article).map((image) => image.src))
 }
 
-function editorialImages(galleries: Record<string, DyaneEditorialMedia[]>) {
-    return Object.values(galleries).flat().flatMap((item) => {
-        const media = officialEditorialMedia(item, 'fr')
-        const image = media.type === 'video' ? media.poster : media.src
-        return image ? [image] : []
-    })
+function renderedEditorialImages(slug: 'la-maison' | 'fabrication' | 'experiences') {
+    const page = getEditorialPage(slug, 'fr')
+    const media = [page.hero, ...(page.prelude?.media ?? []), ...page.chapters.flatMap(chapter => chapter.media), ...(page.closing?.media ?? [])]
+    return media.flatMap(item => !item ? [] : item.type === 'video' ? (item.poster ? [item.poster] : []) : (item.src ? [item.src] : []))
 }
 
 function chapterImages(ids: OeuvreChapter['id'][]) {
@@ -50,6 +46,7 @@ function chapterImages(ids: OeuvreChapter['id'][]) {
 const CLD = 'https://res.cloudinary.com/dazhkrimv/image/upload'
 
 const shopProductImages = sculpturePages.flatMap((work) => work.images.map((image) => image.src))
+const journalHome = journalSelection(undefined, undefined)
 
 const routeImages: Record<string, string[]> = {
     '/galerie': galleryImages.map((image) => image.url),
@@ -68,13 +65,13 @@ const routeImages: Record<string, string[]> = {
     ],
     ...Object.fromEntries(storefront.hero.images.map((image) => [image.href, [image.boutique.src, ...shopProductImages]])),
     ...Object.fromEntries(sculpturePages.map(work => [work.href, work.images.map(image => image.src)])),
-    '/la-maison': [maisonMedia.filmPoster, ...editorialImages(maisonGalleries)],
+    '/la-maison': renderedEditorialImages('la-maison'),
     '/oeuvres': chapterImages(['no1', 'no2', 'teo']),
     '/commission-a-sculpture': [
         `${CLD}/v1788706545/dyane-paris-sculpture-porcelaine-argent-portrait.png`,
         `${CLD}/v1788365386/dyane-paris-sculpture-argent-voile-rouge-portrait.png`,
     ],
-    '/experiences': editorialImages({ prelude: getEditorialPage('experiences', 'fr').prelude?.media ?? [] }),
+    '/experiences': renderedEditorialImages('experiences'),
     '/distillation': [
         `${CLD}/v1777444666/188493ca0dd368f1190e6b8c346f3658_1_wwlrse.jpg`,
         `${CLD}/v1777444695/cefabcbb6ae0a2ac3de9836e7b0792a6_1_ttgppt.jpg`,
@@ -83,9 +80,8 @@ const routeImages: Record<string, string[]> = {
         `${CLD}/v1777444763/36a06a6ada0367a421f5ea4daf6c4e17_1_rr14il.jpg`,
         `${CLD}/v1777444815/Design_sans_titre_41_sens76.png`,
     ],
-    '/fabrication': [fabricationFilm.poster, ...editorialImages(fabricationGalleries)],
-    '/le-journal': journalIndexStories.flatMap((story) => story.images.flatMap(imagesFromMedia)),
-    '/contact': [abs('/contact/rock2-poster.jpg')],
+    '/fabrication': renderedEditorialImages('fabrication'),
+    '/le-journal': [...(journalHome.featured?.images ?? []), ...journalHome.entries.flatMap(story => story.images)].flatMap(imagesFromMedia),
     '/faq': [`${CLD}/v1777492634/DSC00107_copie_1_yps0ji.jpg`],
 }
 
@@ -98,6 +94,8 @@ const productImagesBySlug: Record<string, string[]> = Object.fromEntries(
 
 const staticRoutes = [
     { path: '/galerie', priority: 0.7, changeFrequency: 'monthly' as const },
+    ...['/presse', '/personnalisables', '/oeuvre-sur-commande', '/sustainability', '/votre-cadeau-de-noel-reve'].map(path => ({ path, priority: 0.6, changeFrequency: 'monthly' as const })),
+    ...personalizableWorks.filter(work => work.personalization.enabled).map(work => ({ path: `/personnalisables/${work.sku}`, priority: 0.7, changeFrequency: 'monthly' as const })),
     ...giftingSlugs.map((slug) => ({ path: `/${slug}`, priority: 0.7, changeFrequency: 'monthly' as const })),
     { path: '', priority: 1.0, changeFrequency: 'weekly' as const },
     { path: '/la-maison', priority: 0.8, changeFrequency: 'monthly' as const },
@@ -182,5 +180,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         }
     }
 
-    return entries
+    // Emit each canonical URL once even if content registries later overlap.
+    return Array.from(new Map(entries.map(entry => [entry.url, entry])).values())
 }

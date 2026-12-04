@@ -1,0 +1,16 @@
+<script>
+(function(){
+ if(!window.dyaneTrackingPermission || !window.dyaneTrackingPermission('marketing')) return;
+ var id={{DYANE - Meta ID}}; if(!/^\d+$/.test(id || ''))return;
+ var name={page_view:'PageView',view_item:'ViewContent',add_to_cart:'AddToCart',begin_checkout:'InitiateCheckout',purchase:'Purchase',generate_lead:'Lead'}[{{Event}}];
+ if(!name)return;
+ if(!window.fbq){var n=window.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!window._fbq)window._fbq=n;n.push=n;n.loaded=true;n.version='2.0';n.queue=[];n.disablePushState=true;
+ var script=document.createElement('script');script.async=true;script.src='https://connect.facebook.net/en_US/fbevents.js';document.head.appendChild(script);}
+ window.dyaneMetaInitialized=window.dyaneMetaInitialized||{};
+ if(!window.dyaneMetaInitialized[id]){fbq('set','autoConfig',false,id);fbq('init',id);window.dyaneMetaInitialized[id]=true;}
+ fbq('consent','grant');
+ var e={{DYANE - Ecommerce}};var params={};
+ if(e && e.items){params={currency:'EUR',value:name==='Purchase'?e.paid_total:e.value,content_type:'product',content_category:'Cocktails en porcelaine',content_ids:e.items.map(function(i){return i.item_id}),contents:e.items.map(function(i){return {id:i.item_id,quantity:i.quantity}}),num_items:e.items.reduce(function(n,i){return n+i.quantity},0)};}
+ fbq('trackSingle',id,name,params,{eventID:{{DYANE - Event ID}}});
+})();
+</script>

@@ -1,4 +1,5 @@
 'use client'
+import { trackCommerce } from '@/lib/analytics/client'
 import { formatPrice } from '@/lib/formatPrice'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -67,6 +68,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       // A successful availability check adds to the bag; stock is reserved only by Checkout.
       try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(next)) } catch { setStorageError(true) }
       updateItems(next); success = true
+      trackCommerce('add_to_cart', [selection])
     } catch (cause) {
       if (confirmation && controller.signal.reason !== 'cancel') setError(cause instanceof Error && cause.message === 'limit'
         ? (en ? 'A maximum of five pieces per size can be selected. Contact the Concierge for a larger order.' : 'Vous pouvez sélectionner cinq pièces par format. Pour une commande plus importante, contactez la Conciergerie.')

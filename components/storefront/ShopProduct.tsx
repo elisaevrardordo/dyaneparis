@@ -1,9 +1,9 @@
 'use client'
+import { ProductTracking } from '@/components/analytics/Tracking'
 import { formatPrice } from '@/lib/formatPrice'
 import { fulfillmentForSku, preorderTerms, shopDeliveryTerms } from '@/lib/orders/fulfillment'
 
 import { personalizationNotice } from '@/lib/personalization/catalog'
-import { shippingDeliveryDescription } from '@/lib/shipping'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import ProductPageClosing from '@/components/product/ProductPageClosing'
@@ -17,8 +17,8 @@ import type { FeaturedWork } from '@/content/storefront'
 import { localizedPath } from '@/i18n/paths'
 import s from './ShopProduct.module.css'
 
-export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCartEnabled = false }: {
-  work: FeaturedWork; sandboxCartEnabled: boolean; liveCartEnabled?: boolean; locale: 'fr' | 'en'
+export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCartEnabled = false, initialAvailability }: {
+  initialAvailability?: 'InStock' | 'OutOfStock' | 'PreOrder' | 'BackOrder'; work: FeaturedWork; sandboxCartEnabled: boolean; liveCartEnabled?: boolean; locale: 'fr' | 'en'
 }) {
   const product = cartProducts.find(item => item.sku === work.sku)
   const sku = product?.sku
@@ -26,10 +26,9 @@ export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCart
   const fulfillment = sku ? fulfillmentForSku(sku) : 'stock'
   const preorder = fulfillment === 'preorder'
   const format = work.format || product?.format || ''
-  const largeFormat = product?.format === '1,5 L'
   const no2 = work.collection === 'no2'
   const cart = useCart()
-  const [limit, setLimit] = useState<number | null>(null)
+  const [limit, setLimit] = useState<number | null>(initialAvailability === 'InStock' ? 1 : initialAvailability === 'OutOfStock' ? 0 : null)
   const en = locale === 'en'
   const t = (fr: string, english: string) => en ? english : fr
   const path = (href: string) => localizedPath(locale, href)
@@ -39,13 +38,12 @@ export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCart
     ? t('Disponibilité à confirmer auprès de la Conciergerie.', 'Contact the Concierge to confirm availability.')
     : limit > 0 ? null : t('Indisponible.', 'Unavailable.')
   const availabilityNotice = canPurchase ? stockStatus : t(
-    'Notre Conciergerie vous accompagne pour commander cette création.',
-    'Our Concierge can help you order this creation.',
+    'Disponible auprès de la Conciergerie. Livraison sous 5 jours ouvrés en France métropolitaine et à Monaco.',
+    'Available through the Concierge. Delivery within 5 business days in metropolitan France and Monaco.',
   )
   useEffect(() => {
     if (!canPurchase || !sku) return
     const controller = new AbortController()
-    setLimit(null)
     void fetch('/api/stripe/cart-summary', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items: [{ sku, quantity: 1 }], flow: 'commerce' }), signal: controller.signal })
       .then(async response => { if (!response.ok) return; const result = await response.json(); if (!controller.signal.aborted && result.stockVerified && Number.isInteger(result.limits?.[sku])) setLimit(result.limits[sku]) }).catch(() => {})
@@ -61,18 +59,13 @@ export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCart
   ]
 
   return <main className={`theme-page ${s.showcasePage}`} data-sculpture-product={sku || work.enquirySku}>
+    {sku && <ProductTracking sku={sku} />}
     <ProductShowcase items={photos} locale={locale} title={work.title}>
-        <h1>{work.title}</h1>
+        <h1>{work.title}<span className="sr-only"> — {no2 ? 'Basil Smash' : 'Pornstar Martini'}, {format}, {t('cocktail en sculpture de porcelaine', 'cocktail in a porcelain sculpture')}</span></h1>
         <p className={showcase.subtitle}>{no2 ? 'Basil Smash' : t('Inspiré du Pornstar Martini, 24 % vol.', 'Inspired by the Pornstar Martini, 24% vol.')} · {format}</p>
-        <section className={showcase.formatPurchase} aria-label={t('Votre création', 'Your creation')}>
+        <section id="creation-commande" className={showcase.formatPurchase} aria-label={t('Votre création', 'Your creation')}>
           {sandboxCartEnabled && <p className={s.notice}>{t('SANDBOX · AUCUN ACHAT RÉEL', 'SANDBOX · NO REAL PURCHASE')}</p>}
-          {product && largeFormat ? <div className={s.purchaseDetails}>
-            <p className={`${showcase.formatPrice} ${s.largePrice}`}>
-              {formatPrice(product.amount, locale)} <small>{t('TTC', 'Incl. VAT')}</small>
-            </p>
-            <p>{t('Cocktail prêt à servir. Sculpture en porcelaine peinte à la main.', 'Ready-to-serve cocktail in a hand-painted porcelain sculpture.')}</p>
-            <p>{t('Personnalisation offerte.', 'Personalisation included.')} {shippingDeliveryDescription(locale, preorder)}</p>
-          </div> : <p className={showcase.formatPrice}>{product ? formatPrice(product.amount, locale) : t('Sur demande', 'On request')}</p>}
+          <p className={showcase.formatPrice}>{product ? <>{formatPrice(product.amount, locale)}</> : t('Sur demande', 'On request')}</p>
           {preorder && <p className={s.status}>{preorderTerms(locale, canPurchase)}</p>}
           {canPurchase && product && (
             <button type="button" className={showcase.orderButton} disabled={!cart.loaded || cart.adding || limit === 0} onClick={() => cart.add(product.sku)}>
@@ -102,6 +95,7 @@ export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCart
         </div>
         <p className={s.legal}>{t('Vente réservée aux personnes majeures. L’abus d’alcool est dangereux pour la santé. À consommer avec modération.', 'Sale restricted to adults. Alcohol abuse is dangerous for your health. Drink responsibly.')}</p>
     </ProductShowcase>
+    {product && <nav className={s.mobilePurchase} data-mobile-purchase aria-label={t('Commander cette création', 'Order this creation')}><span>{format} · {formatPrice(product.amount, locale)}</span><a href="#creation-commande">{preorder ? preorderLabel : t('Commander', 'Order')}</a></nav>}
     <ProductPageClosing locale={locale} currentSku={work.sku ?? work.enquirySku} />
   </main>
 }

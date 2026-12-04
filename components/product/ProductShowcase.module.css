@@ -116,6 +116,7 @@
 .card .orderButton:disabled { opacity: .45; cursor: default; }
 .card .personalizeButton { margin-top: 8px; background: #fff; color: #171717; }
 .formatPurchase { display: grid; }
+.formatPurchase { scroll-margin-top:calc(var(--header-height,112px) + 24px); }
 .formatLinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .card .formatLinks p {
   grid-column: 1/-1;
@@ -143,6 +144,5 @@
   .formatPrice { order: -2; font-size: 19px; }
   .formatPurchase > .orderButton { order: -1; margin-bottom: 24px; }
   .formatPurchase > .personalizeButton { order: 1; }
-  .formatPurchase > .personalizeButton:lang(fr) { text-transform: capitalize; }
   .formatPurchase > p:first-child:not(.formatPrice) { order: 2; }
 }

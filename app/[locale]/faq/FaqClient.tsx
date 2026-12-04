@@ -1,6 +1,7 @@
 'use client'
 import Image from 'next/image'
 import { useState } from 'react'
+import { useLocale } from 'next-intl'
 import captionStyles from '@/components/home/CampaignCaption.module.css'
 import styles from './Faq.module.css'
 import EditorialEmblem from '@/components/editorial/EditorialEmblem'
@@ -14,7 +15,7 @@ const faqs = [
     },
     {
         question: "COMMENT SE DÉGUSTE UNE CRÉATION DYANE ?",
-        reponse: "Nos créations se dégustent froides, idéalement entre 6°C et 8°C. Vous pouvez les servir directement sur glace ou en cocktail. L'expérience Dyane est avant tout rituelle, laissant place à l'émotion avant toute analyse.",
+        reponse: "Dyane Paris propose des cocktails prêts à servir. Pour les consignes de service propres à votre composition et à votre format, consultez l’étiquette et contactez la Conciergerie avant commande.",
     },
     {
         question: "CHAQUE FLACON EST-IL UNIQUE ?",
@@ -22,20 +23,31 @@ const faqs = [
     },
     {
         question: "PEUT-ON CONSERVER LA BOUTEILLE APRÈS DÉGUSTATION ?",
-        reponse: "Une création Dyane peut se conserver plusieurs années avant ouverture, dans un endroit sec et à l'abri de la lumière.\n\nAprès ouverture, nous recommandons de la consommer dans un délai de quatre mois afin de préserver l'équilibre aromatique.",
+        reponse: "Après dégustation, la sculpture en porcelaine peut être conservée comme objet décoratif. Pour conserver le cocktail avant et après ouverture, suivez les indications de son étiquette ; la Conciergerie vous confirme les conditions de votre référence avant commande.",
     },
     {
         question: "PEUT-ON OFFRIR OU PERSONNALISER UNE CRÉATION DYANE ?",
-        reponse: "Absolument.\n\nLes flacons Dyane sont conçus pour être conservés comme des objets d'art. Une fois la dégustation terminée, ils trouvent naturellement leur place dans un intérieur, prolongeant l'expérience au-delà du moment.",
+        reponse: "Certaines sculptures peuvent être personnalisées avec vos initiales, jusqu’à trois lettres. Les finitions et les options sont présentées sur la fiche de la création. Pour un cadeau ou un projet sur mesure, contactez la Conciergerie afin de confirmer la disponibilité et les délais.",
     },
     {
         question: "COMBIEN DE TEMPS PEUT-ON CONSERVER UNE CRÉATION DYANE ?",
-        reponse: "Les créations Dyane bénéficient d'une DLC de 15 mois.\n\nUne fois ouverte, nous recommandons une consommation dans les 3 mois, à conserver à l'abri de la lumière et de la chaleur.",
+        reponse: "Les conditions et durées de conservation dépendent de la composition et de son étiquetage. La Conciergerie vous communique les indications vérifiées de votre référence et de votre format avant commande. Suivez les consignes figurant sur le flacon.",
     },
+]
+
+const englishFaqs = [
+    { question: 'WHAT IS DYANE PARIS?', reponse: 'Dyane Paris is a French House of Liquid Art. We create premium cocktails presented in hand-painted porcelain vessels inspired by the Venus de Milo. Each creation pairs a spirit composition with a sculptural object designed to be kept.' },
+    { question: 'HOW SHOULD A DYANE CREATION BE SERVED?', reponse: 'Dyane Paris creates ready-to-serve cocktails. For serving instructions specific to your composition and size, refer to the label and contact the Concierge before ordering.' },
+    { question: 'IS EVERY VESSEL UNIQUE?', reponse: 'Every Dyane vessel is painted and finished by hand. These variations form part of the work and give each piece its individual character.' },
+    { question: 'CAN I KEEP THE VESSEL AFTER TASTING?', reponse: 'After tasting, the porcelain sculpture can be kept as a decorative object. For storing the cocktail before and after opening, follow the label; the Concierge can confirm the instructions for your reference before you order.' },
+    { question: 'CAN I GIVE OR PERSONALISE A DYANE CREATION?', reponse: 'Selected sculptures can be personalised with up to three initials. The finishes and options are shown on the creation’s page. For a gift or bespoke project, contact the Concierge to confirm availability and lead times.' },
+    { question: 'HOW LONG CAN A DYANE CREATION BE STORED?', reponse: 'Storage conditions and times depend on the composition and its labelling. The Concierge can provide verified information for your chosen reference and size before ordering. Follow the instructions on the vessel.' },
 ]
 
 export default function FaqClient() {
     const [open, setOpen] = useState<number | null>(null)
+    const en = useLocale() === 'en'
+    const entries = en ? englishFaqs : faqs
 
     return (
         <div className="theme-page" style={{ background: 'transparent' }}>
@@ -44,14 +56,14 @@ export default function FaqClient() {
             <section data-page-hero data-header-foreground="white" style={{ position: 'relative', width: '100vw', marginLeft: 'calc(50% - 50vw)', height: '100vh', overflow: 'hidden' }}>
                 <Image
                     src="https://res.cloudinary.com/dazhkrimv/image/upload/v1777492634/DSC00107_copie_1_yps0ji.jpg"
-                    alt="Sculpture en porcelaine Dyane Paris accompagnant la foire aux questions"
+                    alt={en ? 'Dyane Paris porcelain sculpture accompanying the frequently asked questions' : 'Sculpture en porcelaine Dyane Paris accompagnant la foire aux questions'}
                     fill
                     priority
                     sizes="100vw"
                     style={{ objectFit: 'cover' }}
                 />
                 <h1 className={`${captionStyles.caption} ${captionStyles.overlay} ${captionStyles.white} ${styles.heroTitle}`}>
-                    SERVICE D'AIDE
+                    {en ? 'HELP & QUESTIONS' : "SERVICE D'AIDE"}
                 </h1>
             </section>
 
@@ -59,10 +71,10 @@ export default function FaqClient() {
             <section className={styles.editorialCopy} style={{ maxWidth: '900px', margin: '0 auto', padding: '80px 24px' }}>
                 <EditorialEmblem />
                 <p data-editorial-label style={{ ...font, fontSize: '11px', letterSpacing: '0.28em', textTransform: 'uppercase', opacity: 0.6, textAlign: 'center', marginBottom: '64px' }}>
-                    RETROUVEZ RÉPONSES À VOS QUESTIONS JUSTE ICI.
+                    {en ? 'FIND ANSWERS TO YOUR QUESTIONS HERE.' : 'RETROUVEZ RÉPONSES À VOS QUESTIONS JUSTE ICI.'}
                 </p>
 
-                {faqs.map((faq, i) => (
+                {entries.map((faq, i) => (
                     <div key={i} style={{ borderTop: '1px solid rgba(0,0,0,0.12)' }}>
                         <button
                             type="button"

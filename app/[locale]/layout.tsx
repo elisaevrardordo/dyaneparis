@@ -1,6 +1,7 @@
 import '../globals.css'
 import type { Metadata, Viewport } from 'next'
-import { Analytics } from '@vercel/analytics/next'
+import Tracking from '@/components/analytics/Tracking'
+import { trackingConfig } from '@/lib/analytics/config'
 import AgeGate from '@/components/AgeGate'
 import SiteThemeShell from '@/components/layout/SiteThemeShell'
 import { InitialSiteLoader } from '@/components/layout/SiteLoader'
@@ -120,6 +121,10 @@ export async function generateMetadata({
             template: '%s | Dyane Paris',
         },
         applicationName: 'Dyane Paris',
+        verification: {
+            google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+            other: process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : {},
+        },
         authors: [{ name: 'Dyane Paris', url: SITE_URL }],
         creator: 'Dyane Paris',
         publisher: 'Dyane Paris',
@@ -142,7 +147,7 @@ export async function generateMetadata({
                 { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
             ],
             shortcut: '/favicon.ico',
-            apple: [{ url: '/apple-icon.png', sizes: '192x192', type: 'image/png' }],
+            apple: '/apple-icon.png',
         },
         manifest: '/site.webmanifest',
     }
@@ -171,14 +176,14 @@ export default async function LocaleLayout({
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
                 />
             </head>
-            <body>
+            <body data-clarity-mask="true">
                 <NextIntlClientProvider messages={messages}>
                     <AgeGate currentLocale={locale} />
                     <InitialSiteLoader />
                     <SiteThemeShell catalogueOnly={shopMode() === 'closed'}>{children}</SiteThemeShell>
                     {legal}
                 </NextIntlClientProvider>
-                {process.env.VERCEL === '1' ? <Analytics /> : null}
+                <Tracking config={trackingConfig()} locale={locale} />
             </body>
         </html>
     )

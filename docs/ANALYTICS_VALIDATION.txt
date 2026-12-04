@@ -1,0 +1,38 @@
+DYANE PARIS — VALIDATION LOCALE — 3 DECEMBRE 2026
+
+Version de depart : 148f8d631a5c4943f8089c3fd6ca7cd78a4f4586 (deploiement public Netlify examine).
+Branche isolee : codex/analytics-consent-20261203.
+
+RESULTATS SUR LA VERSION PREPAREE
+- Compilation Next.js de production : reussie.
+- TypeScript tsconfig.app.json : reussi, aucune erreur.
+- Lint des 9 nouveaux modules TS/TSX de tracking : reussi, aucune erreur ni avertissement.
+- Tests analytiques/consentement/purchase/GTM : 15/15 reussis.
+- Tests existants Stripe/panier : 70/70 reussis.
+- Tests existants SEO et droits medias : 7/7 reussis.
+- Recette Chromium : 14 controles reussis, aucune erreur JavaScript observee.
+- Total des tests automatiques Node : 92 ; recette navigateur separee : 14 controles.
+
+RECETTE NAVIGATEUR
+Aucune requete GTM avant consentement ; refus ; accord audience seule ; conteneur charge une seule fois ; UTM de la page actuelle ; navigation Next.js et consultation produit ; canonical preservee ; controles de consentement anglais sur mobile ; Lead seulement apres succes du formulaire, sans donnees saisies ; retrait du panier ; ajout apres verification ; ouverture du paiement ; aucun Purchase sans confirmation ; retrait du consentement avec rechargement.
+Les scripts de Google, Meta et Microsoft sont bloques ou simules. Les reponses de disponibilite, contact et ouverture Stripe sont simulees. Aucun e-mail n'est envoye. Aucun paiement reel n'est effectue et aucun evenement n'est envoye aux comptes officiels.
+
+INCIDENTS RESOLUS
+- Disque interne presque plein : la premiere compilation a echoue ENOSPC. Utilisation temporaire du volume DYANE.
+- Le disque externe a ete deconnecte ; les sources sont restees locales. L'espace interne libere a ensuite permis la compilation finale. Le disque a ete reconnecte par l'utilisatrice.
+- Les tests Stripe non eleves ont ete interrompus par leur environnement d'execution ; la relance autorisee, avec la base locale de test, a donne 70/70.
+- La recette a revele un ajustement necessaire des UTM lors d'un accord donne apres refus ; correction et verification terminees.
+- Une protection supplementaire par destination evite qu'un nouveau consentement Meta duplique une consultation produit GA4 deja mesuree.
+
+ACTIONS MANUELLES ET LIMITES
+- Creation des variables Netlify refusee par le connecteur, HTTP 403. Valeurs preparees, aucune creation confirmee.
+- Import et validation reelle du conteneur GTM a effectuer ; aucune publication effectuee.
+- Tag Assistant, GA4 DebugView/Temps reel, Meta Pixel Helper/Test Events et enregistrements Clarity reels : a verifier dans les comptes et sur une recette autorisee.
+- Un vrai parcours Stripe sandbox jusqu'au paiement et a la reception du webhook reste a verifier ; les tests locaux ne sont pas un test de bout en bout avec les serveurs Stripe.
+- Migration de la table de deduplication : preparee et testee localement, pas appliquee en production.
+- Netlify RUM injecte dans le HTML public : desactivation a prevoir dans l'interface avant activation du suivi strictement consenti.
+- Reglages de retention, masquage, restrictions publicitaires alcool, contrats et transferts : a confirmer dans les interfaces et la revue de conformite.
+- Pas de mesure comparative des Core Web Vitals avec les scripts reels connectes ; leur impact reste a verifier dans des conditions representatives.
+- Livraison des conversions au plus une fois par destination : risque de sous-comptage si le navigateur se ferme, si la reponse est perdue ou si le client ne revient pas. Stripe et la base commerciale restent la reference de toutes les ventes.
+
+AUCUN DEPLOIEMENT, AUCUNE PUBLICATION GTM, AUCUN NOUVEAU COMPTE, AUCUN ABONNEMENT ET AUCUNE API DE CONVERSIONS SERVEUR ACTIVES PAR CETTE INTERVENTION.

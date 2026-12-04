@@ -7,7 +7,7 @@ const ts = require('typescript')
 function load(file) {
     const exports = {}
     const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText
-    vm.runInNewContext(code, { exports, URL })
+    vm.runInNewContext(code, { exports, URL, URLSearchParams })
     return exports
 }
 
@@ -82,4 +82,30 @@ test('an Offer requires an open shop and complete localized public data', () => 
     assert.equal(details.offers.availability, 'https://schema.org/InStock')
     assert.equal(details.review, undefined)
     assert.equal(details.aggregateRating, undefined)
+})
+
+test('catalogue offers require live checkout and verified stock and preserve exact price and preorder state', () => {
+    const { verifiedCatalogueOffer } = load('lib/productStructuredData.ts')
+    const input = { mode: 'live', sku: 'fixture', amount: 12345, url: 'https://www.dyaneparis.com/sculptures/fixture', preorder: false,
+        summary: { mode: 'live', stockVerified: true, checkoutAvailable: true, limits: { fixture: 2 } } }
+    assert.deepEqual(JSON.parse(JSON.stringify(verifiedCatalogueOffer(input))), {
+        price: '123.45', priceCurrency: 'EUR', availability: 'InStock', url: input.url,
+    })
+    assert.equal(verifiedCatalogueOffer({ ...input, preorder: true }).availability, 'PreOrder')
+    for (const mode of ['closed', 'sandbox']) assert.equal(verifiedCatalogueOffer({ ...input, mode }), null)
+    for (const summary of [{ ...input.summary, mode: 'test' }, { ...input.summary, stockVerified: false },
+        { ...input.summary, checkoutAvailable: false }, { ...input.summary, limits: {} }, { ...input.summary, limits: { fixture: 0 } }]) {
+        assert.equal(verifiedCatalogueOffer({ ...input, summary }), null)
+    }
+    for (const amount of [0, -1, 123.456, NaN, Infinity]) assert.equal(verifiedCatalogueOffer({ ...input, amount }), null)
+    assert.equal(verifiedCatalogueOffer({ ...input, url: 'https://example.com/' }), null)
+})
+
+
+test('journal pagination keeps a unique canonical URL and preserves the normalized category', () => {
+    const { journalIndexPath } = load('lib/journalSeo.ts')
+    assert.equal(journalIndexPath('all', 1), '/le-journal')
+    assert.equal(journalIndexPath('all', 2), '/le-journal?page=2')
+    assert.equal(journalIndexPath('savoir-faire', 1), '/le-journal?rubrique=savoir-faire')
+    assert.equal(journalIndexPath('rencontres', 2), '/le-journal?rubrique=rencontres&page=2')
 })

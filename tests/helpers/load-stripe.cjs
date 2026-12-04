@@ -20,7 +20,7 @@ function load(file, mocks = {}, cache = new Map()) {
     }
     return require(name)
   }
-  vm.runInNewContext(code, { module, exports: module.exports, require: localRequire, process, URL, Buffer, Date, Set, console }, { filename: file })
+  vm.runInNewContext(code, { module, exports: module.exports, require: localRequire, process, URL, URLSearchParams, Buffer, Date, Set, console, atob }, { filename: file })
   cache.set(file, module.exports)
   return module.exports
 }

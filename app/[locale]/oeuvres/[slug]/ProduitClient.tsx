@@ -1,4 +1,5 @@
 'use client'
+import { ProductTracking } from '@/components/analytics/Tracking'
 import { formatPrice } from '@/lib/formatPrice'
 import { shippingDescription } from '@/lib/shipping'
 import { shopDeliveryTerms } from '@/lib/orders/fulfillment'
@@ -131,6 +132,7 @@ export default function ProduitClient({ params, publicOffer = null, sandboxCartE
         : localizedPath(locale, '/contact')
 
     return <main className={`theme-page ${layout.page}`}>
+        <ProductTracking sku={sku} />
         <ProductShowcase items={fullscreenMedia} locale={locale} title={title}>
             <h1>{title}</h1>
             <p className={showcase.subtitle}>{subtitle}</p>

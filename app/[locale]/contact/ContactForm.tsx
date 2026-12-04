@@ -1,4 +1,5 @@
 'use client'
+import { trackContact } from '@/lib/analytics/client'
 
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
@@ -105,6 +106,7 @@ export default function ContactForm({ locale }: ContactFormProps) {
       })
 
       if (!response.ok) throw new Error('send_failed')
+      trackContact('contact', submissionId.current!)
       setStatus('success')
       setErrors({})
       setValues(initialValues)

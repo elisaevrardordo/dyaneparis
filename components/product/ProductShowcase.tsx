@@ -2,7 +2,9 @@
 
 import EditorialImage from '@/components/editorial/EditorialImage'
 import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import ProductLightbox, { type ProductGalleryMedia } from './ProductLightbox'
+import dynamic from 'next/dynamic'
+import type { ProductGalleryMedia } from './ProductLightbox'
+const ProductLightbox = dynamic(() => import('./ProductLightbox'), { ssr: false })
 import { cartFontVariables } from '@/components/cart/fonts'
 import { cloudinaryVideo, cloudinaryVideoPoster } from '@/lib/cloudinary'
 import s from './ProductShowcase.module.css'
@@ -46,12 +48,9 @@ function GalleryVideo({ src }: { src: string }) {
     }
   }, [ageConfirmed, visible])
 
-  return <>
-    <EditorialImage src={cloudinaryVideoPoster(src)} alt="" fill sizes="(max-width: 900px) 100vw, 34vw" quality={85} />
-    <video ref={video} className={s.video} src={ageConfirmed ? cloudinaryVideo(src, 1000) : undefined}
-      autoPlay={ageConfirmed && visible} muted loop playsInline
-      preload="none" controls={false} tabIndex={-1} aria-hidden="true" />
-  </>
+  return <video ref={video} className={s.video} src={ageConfirmed ? cloudinaryVideo(src, 1000) : undefined}
+    poster={cloudinaryVideoPoster(src)} autoPlay={ageConfirmed && visible} muted loop playsInline
+    preload="auto" controls={false} tabIndex={-1} aria-hidden="true" />
 }
 
 /** The first photograph stays first, matching the representative SEO image. */
@@ -154,7 +153,7 @@ export default function ProductShowcase({ items, locale, title, children }: {
               aria-describedby={id}
               aria-label={`${en ? 'Enlarge' : 'Agrandir'} : ${item.alt}`}>
               {item.type === 'video' ? <GalleryVideo src={item.src} /> : <EditorialImage draggable={false} src={item.src}
-                alt={item.alt} fill priority={index < 2} fetchPriority={index === 0 ? 'high' : undefined} sizes="(max-width: 900px) 100vw, 34vw" quality={85} />}
+                alt={item.alt} fill priority={index < 2} sizes="(max-width: 900px) 100vw, 34vw" quality={85} />}
               {caption && <span className={s.videoCaption} id={id}>{caption}</span>}
             </button>
           })}

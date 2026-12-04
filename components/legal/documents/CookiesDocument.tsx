@@ -1,94 +1,16 @@
 import styles from '../Legal.module.css'
 
-const sections = [
-    {
-        num: '1.',
-        titre: 'Qu\'est-ce qu\'un cookie ?',
-        contenu: `Un cookie est un petit fichier texte déposé sur votre appareil (ordinateur, tablette, téléphone) lors de votre visite sur notre site. Il permet de reconnaître votre navigateur et de mémoriser certaines informations relatives à votre navigation.\n\nLes cookies ne contiennent pas d'informations personnelles permettant de vous identifier directement. Ils sont utilisés pour améliorer votre expérience de navigation et nous permettre de mieux comprendre comment notre site est utilisé.`,
-    },
-    {
-        num: '2.',
-        titre: 'Les cookies que nous utilisons',
-        contenu: `A. Cookies strictement nécessaires\nCes cookies sont indispensables au fonctionnement du site. Sans eux, certaines fonctionnalités essentielles ne seraient pas disponibles.\n- Maintien de votre session\n- Mémorisation de votre panier\n- Sécurité de votre connexion\n\nB. Cookies de performance et d'analyse\nCes cookies nous permettent de comprendre comment les visiteurs utilisent notre site afin d'améliorer son fonctionnement.\n- Pages les plus visitées\n- Temps passé sur le site\n- Erreurs rencontrées\n\nC. Cookies de personnalisation\nCes cookies permettent de mémoriser vos préférences pour personnaliser votre expérience.\n- Langue sélectionnée\n- Préférences d'affichage\n\nD. Cookies marketing\nCes cookies peuvent être déposés par nos partenaires pour vous présenter des publicités adaptées à vos centres d'intérêt.\n- Réseaux sociaux (Instagram, Facebook)\n- Suivi des campagnes publicitaires`,
-    },
-    {
-        num: '3.',
-        titre: 'Durée de conservation',
-        contenu: `Les cookies ont une durée de vie limitée :\n- Cookies de session : supprimés à la fermeture de votre navigateur\n- Cookies persistants : conservés entre 1 mois et 13 mois selon leur finalité\n\nPassé ce délai, les cookies sont automatiquement supprimés de votre appareil.`,
-    },
-    {
-        num: '4.',
-        titre: 'Gestion de vos préférences',
-        contenu: `Vous pouvez à tout moment gérer vos préférences en matière de cookies :\n\nVia votre navigateur : la plupart des navigateurs vous permettent de refuser ou supprimer les cookies dans leurs paramètres.\n- Google Chrome : Paramètres > Confidentialité et sécurité > Cookies\n- Safari : Préférences > Confidentialité\n- Firefox : Paramètres > Vie privée et sécurité\n\nVia notre bandeau cookies : lors de votre première visite, un bandeau vous permet d'accepter ou de refuser les cookies non essentiels.\n\nAttention : le refus de certains cookies peut affecter le bon fonctionnement du site.`,
-    },
-    {
-        num: '5.',
-        titre: 'Collecte et utilisation de vos données',
-        contenu: `Dans le cadre de votre navigation et de vos commandes, Dyane Paris collecte uniquement les données nécessaires aux finalités suivantes :\n\n- Traitement et suivi de vos commandes\n- Communication relative à votre commande\n- Amélioration de notre site et de nos services\n- Envoi de notre newsletter (avec votre consentement)\n- Respect de nos obligations légales\n\nNous ne vendons jamais vos données personnelles à des tiers.\n\nVos données sont conservées pour la durée strictement nécessaire à chaque finalité, dans le respect du RGPD.`,
-    },
-    {
-        num: '6.',
-        titre: 'Partage des données',
-        contenu: `Vos données peuvent être transmises à des prestataires techniques dans le cadre de l'exécution de nos services :\n- Prestataires de paiement sécurisé\n- Services de livraison\n- Hébergeur du site (Vercel)\n- Outils d'analyse (anonymisés)\n\nCes prestataires agissent en qualité de sous-traitants et sont contractuellement tenus de respecter la confidentialité de vos données.`,
-    },
-    {
-        num: '7.',
-        titre: 'Vos droits',
-        contenu: `Conformément au RGPD, vous disposez des droits suivants sur vos données personnelles :\n- Droit d'accès : obtenir une copie de vos données\n- Droit de rectification : corriger des données inexactes\n- Droit à l'effacement : demander la suppression de vos données\n- Droit à la portabilité : recevoir vos données dans un format structuré\n- Droit d'opposition : vous opposer à certains traitements\n- Droit à la limitation : restreindre l'utilisation de vos données\n\nPour exercer vos droits, contactez-nous : contact@dyaneparis.com\n\nVous pouvez également introduire une réclamation auprès de la CNIL : www.cnil.fr`,
-    },
-    {
-        num: '8.',
-        titre: 'Sécurité',
-        contenu: `Dyane Paris met en œuvre toutes les mesures techniques et organisationnelles appropriées pour protéger vos données contre tout accès non autorisé, perte, destruction ou divulgation.\n\nLes transmissions de données sensibles (paiement) sont chiffrées via le protocole SSL/TLS.\n\nNos équipes n'ont accès qu'aux données strictement nécessaires à l'exercice de leurs fonctions.`,
-    },
-    {
-        num: '9.',
-        titre: 'Modifications',
-        contenu: `La présente politique peut être mise à jour à tout moment pour refléter les évolutions légales ou techniques.\n\nNous vous informerons de toute modification substantielle par e-mail ou via une notification sur le site.\n\nNous vous encourageons à consulter régulièrement cette page.\n\nDernière mise à jour : 23 février 2026`,
-    },
-    {
-        num: '10.',
-        titre: 'Contact',
-        contenu: `Pour toute question relative à notre politique de cookies ou à la protection de vos données :\n\nDyane Paris\n14 rue du Dobropol\n75017 Paris - France\n\nE-mail : contact@dyaneparis.com\nTéléphone : +33 7 68 32 87 14`,
-    },
-]
-
-export default function CookiesDocument() {
-    return (
-        <article className={styles.document}>
-            <div>
-
-                <div className={styles.documentTitle}>
-                    <h1>Cookies & Données personnelles</h1>
-                    <p>Dernière mise à jour : 23 février 2026</p>
-                </div>
-
-                <div className={styles.intro}>
-                    <p>
-                        En naviguant sur dyaneparis.com, vous acceptez l'utilisation de cookies conformément à la présente politique.<br />
-                        Vous pouvez modifier vos préférences à tout moment.
-                    </p>
-                </div>
-
-                <div className={styles.intro}>
-                    {sections.map((section) => (
-                        <section key={section.num} className={styles.section}>
-                            <div className={styles.sectionHeading}>
-                                <span className={styles.number}>{section.num}</span>
-                                <h2>{section.titre}</h2>
-                            </div>
-                            {section.contenu.split('\n\n').map((para, i) => (
-                                <p key={i}>
-                                    {para.split('\n').map((line, j) => (
-                                        <span key={j}>{line}{j < para.split('\n').length - 1 && <br />}</span>
-                                    ))}
-                                </p>
-                            ))}
-                        </section>
-                    ))}
-                </div>
-
-            </div>
-        </article>
-    )
+export default function CookiesDocument({ locale = 'fr' }: { locale?: string }) {
+  const en = locale === 'en'
+  const t = (fr: string, english: string) => en ? english : fr
+  const sections = [
+    [t('Votre choix', 'Your choice'), t('Aucune balise Google Analytics, Meta Pixel ou Microsoft Clarity ne doit être chargée avant votre accord pour la finalité concernée. La poursuite de la navigation ne vaut pas consentement. Vous pouvez tout accepter, tout refuser ou choisir par finalité. Refuser ne bloque ni le panier, ni les demandes de contact, ni le paiement.', 'Google Analytics, Meta Pixel and Microsoft Clarity tags must not load before you agree to the relevant purpose. Continuing to browse does not mean consent. You may accept all, reject all or choose by purpose. Refusing does not prevent shopping, enquiries or payment.')],
+    [t('Fonctions nécessaires', 'Essential features'), t('Le panier, les options cadeau, la confirmation de majorité, la sécurité, le paiement Stripe et la mémorisation de vos choix de confidentialité assurent le service demandé. Ils sont distincts des traceurs facultatifs.', 'The bag, gift options, legal-age confirmation, security, Stripe payment and privacy-choice storage provide the requested service. They are separate from optional trackers.')],
+    [t('Audience — Google Analytics 4', 'Audience — Google Analytics 4'), t('Avec votre accord : pages consultées, produits, interactions commerciales, sources de trafic et achats confirmés. Aucun nom, e-mail, téléphone, texte de formulaire, initiales personnalisées ou secret Stripe n’est ajouté aux événements. Les adresses de pages transmises dans les événements excluent les paramètres de paiement. Les cookies Analytics sont configurés pour six mois ; les données détaillées dans GA4 sont conservées pendant deux mois.', 'With permission: page views, products, commerce interactions, traffic sources and confirmed purchases. No name, email, telephone, form text, personalised initials or Stripe secret is added to events. Event page addresses exclude payment parameters. Analytics cookies are configured for six months; detailed GA4 data is retained for two months.')],
+    [t('Publicité — Meta', 'Advertising — Meta'), t('Avec votre accord : mesure des campagnes et des conversions autorisées, dont les achats confirmés. Le rapprochement avancé automatique est désactivé. Les identifiants de clic publicitaire ne sont pas conservés par notre code. Le Pixel peut déposer ses propres cookies après accord. Aucune API de conversions serveur n’est activée.', 'With permission: measurement of campaigns and permitted conversions, including confirmed purchases. Automatic advanced matching is disabled. Our code does not retain advertising click IDs. The Pixel may set its own cookies after permission. No server Conversions API is enabled.')],
+    [t('Navigation — Microsoft Clarity', 'Navigation — Microsoft Clarity'), t('Ce choix distinct autorise les cartes de chaleur et les enregistrements masqués. Le contenu du site et les saisies sont masqués strictement. Le chargement est exclu des pages de paiement, contact et personnalisation ; la collecte est arrêtée lors d’une navigation vers ces espaces et reste arrêtée jusqu’au prochain chargement complet. Le consentement publicitaire Microsoft reste refusé.', 'This separate choice permits heatmaps and masked recordings. Site content and input are strictly masked. Loading is excluded on payment, contact and personalisation pages; collection stops when entering these areas and remains stopped until the next full page load. Microsoft advertising consent remains denied.')],
+    [t('Durées et retrait', 'Retention and withdrawal'), t('Acceptation et refus sont mémorisés pendant 180 jours dans ce navigateur, sauf retrait ou effacement. Les paramètres de campagne sont conservés uniquement après accord audience ou publicité, dans la session du navigateur, pour 30 jours maximum. Le bouton Cookies permet de modifier ou retirer votre accord à tout moment. Un retrait recharge la page pour arrêter les scripts déjà exécutés et effacer les cookies facultatifs accessibles au site. Il n’efface pas rétroactivement les données déjà reçues par les prestataires.', 'Acceptance and refusal are saved for 180 days in this browser unless withdrawn or cleared. Campaign parameters are retained only after audience or advertising permission, in the browser session, for at most 30 days. The Cookie settings button lets you change or withdraw permission at any time. Withdrawal reloads the page to stop scripts already executed and clear optional cookies accessible to this site. It does not retroactively erase data already received by providers.')],
+    [t('Prestataires et droits', 'Providers and rights'), t('Les services facultatifs impliquent Google, Meta et Microsoft ; l’hébergement est assuré par Netlify et le paiement par Stripe. Selon le service, des traitements hors Espace économique européen peuvent avoir lieu. Les bases légales, rôles des destinataires, garanties de transfert et durées applicables doivent être consultés dans leurs politiques respectives et dans notre politique de confidentialité. Pour exercer vos droits ou demander un effacement : contact@dyaneparis.com. Vous pouvez saisir la CNIL.', 'Optional services involve Google, Meta and Microsoft; hosting is provided by Netlify and payment by Stripe. Depending on the service, processing outside the European Economic Area may occur. Applicable legal bases, recipient roles, transfer safeguards and retention periods are described in their policies and our privacy policy. To exercise your rights or request erasure: contact@dyaneparis.com. You may contact the CNIL.')],
+  ]
+  return <article className={styles.document}><div className={styles.documentTitle}><h1>{t('Cookies et confidentialité', 'Cookies and privacy')}</h1><p>{t('Mise à jour : 3 décembre 2026', 'Updated: 3 December 2026')}</p></div><div className={styles.intro}>{sections.map(([title,copy],i) => <section key={title} className={styles.section}><div className={styles.sectionHeading}><span className={styles.number}>{i+1}.</span><h2>{title}</h2></div><p>{copy}</p></section>)}<p><a href="https://policies.google.com/privacy">Google</a> · <a href="https://www.facebook.com/privacy/policy/">Meta</a> · <a href="https://privacy.microsoft.com/privacystatement">Microsoft</a> · <a href="https://www.cnil.fr/">CNIL</a></p></div></article>
 }
