@@ -205,7 +205,6 @@
   .universe { height: auto; aspect-ratio: 4 / 5; }
   .boutiqueHero { grid-template-columns: minmax(0, 1fr); }
   .boutiqueMedia { height: clamp(160px, 24svh, 220px); margin-block-start: 0; }
-  .boutiqueImage { object-position: center; }
   .boutiqueCopy { grid-row: 1; padding: 16px 0; }
   .boutiqueTitle { margin-top: 8px; }
   .boutiqueIntroduction { gap: 8px; margin-top: 14px; line-height: 1.5; }

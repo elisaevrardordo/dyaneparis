@@ -79,7 +79,7 @@ export const storefront = {
         title: 'LA COMPOSITION', subtitle: 'L’art de la mixologie',
         titleEn: 'THE COMPOSITION', subtitleEn: 'The art of mixology',
         boutique: {
-          ...image('/home/shop/dyane-paris-dyane-no2-cocktail-haute-mixologie.webp', 'Gros plan du cocktail Dyane No.2 garni de fleurs'),
+          ...image('/home/shop/dyane-paris-dyane-no2-cocktail-haute-mixologie.webp', 'Gros plan du cocktail Dyane No.2 garni de fleurs', '50% 0%'),
           altEn: 'Close-up of the Dyane No.2 cocktail garnished with flowers',
           introduction: [
             'Chaque composition Dyane Paris est une rencontre entre l’art de la mixologie française et la recherche d’accords aromatiques singuliers.',
@@ -99,7 +99,7 @@ export const storefront = {
         title: 'LA SCULPTURE', subtitle: 'L’art de la porcelaine',
         titleEn: 'THE SCULPTURE', subtitleEn: 'The art of porcelain',
         boutique: {
-          ...image('/home/shop/dyane-paris-dyane-no1-visage-sculpture-porcelaine.webp', 'Gros plan du visage de la sculpture en porcelaine Dyane No.1'),
+          ...image('/home/shop/dyane-paris-dyane-no1-visage-sculpture-porcelaine.webp', 'Gros plan du visage de la sculpture en porcelaine Dyane No.1', '50% 0%'),
           altEn: 'Close-up of the face of the Dyane No.1 porcelain sculpture',
           introduction: [
             'Inspirées de Diane chasseresse, les sculptures en porcelaine Dyane Paris incarnent la rencontre entre l’art, le design et la gastronomie.',
