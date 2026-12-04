@@ -1,6 +1,6 @@
 import { CONSENT_KEY, denied, googleConsent, parseConsent, type Choices, type Consent } from './consent'
 import { ATTRIBUTION_KEY, campaignFromUrl, safePage, updateAttribution, type Attribution, type Campaign } from './attribution'
-import type { TrackingConfig } from './config'
+import { gtmScriptSource, type TrackingConfig } from './config'
 import { ecommerceItems, type Ecommerce } from './events'
 import type { CartItem } from '@/components/cart/catalog'
 
@@ -190,7 +190,7 @@ export function applyTrackingConsent(next: Consent | null) {
     window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
     const script = document.createElement('script')
     script.id = 'dyane-gtm'; script.async = true
-    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(config.gtmId)}`
+    script.src = gtmScriptSource(config)
     document.head.appendChild(script)
   }
   window.dispatchEvent(new Event('dyane-consent-changed'))

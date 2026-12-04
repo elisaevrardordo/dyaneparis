@@ -9,7 +9,7 @@ const { PGlite } = require('@electric-sql/pglite')
 const { load } = require('./helpers/load-stripe.cjs')
 const consent = load('lib/analytics/consent.ts')
 const attribution = load('lib/analytics/attribution.ts')
-const { trackingConfig } = load('lib/analytics/config.ts')
+const { trackingConfig, gtmScriptSource } = load('lib/analytics/config.ts')
 const { confirmedPurchase, claimPurchase } = load('lib/analytics/purchase.ts')
 const { commerceIntegration } = load('lib/orders/fulfillment.ts')
 const id='cafe0000-0000-4000-8000-000000000001'
@@ -36,6 +36,15 @@ test('production tracking fails closed on preview, development, wrong context an
  assert.equal(trackingConfig({...base,CONTEXT:undefined}).enabled,true, 'Functions runtime has an explicit production-scoped marker')
  for(const patch of [{CONTEXT:'deploy-preview'},{CONTEXT:'branch-deploy'},{DYANE_ANALYTICS_DEPLOYMENT:'preview'},{DYANE_ANALYTICS_ENV:'disabled'},{NEXT_PUBLIC_GTM_ID:'bad'}]) assert.equal(trackingConfig({...base,...patch}).enabled,false)
  assert.equal(trackingConfig({...base,DYANE_ANALYTICS_ENV:'test'}).enabled,false)
+})
+test('GTM environment snippet is TEST-only; production ignores preview authorization and rejects TEST mode',()=>{
+ const env={NEXT_PUBLIC_GTM_ID:'GTM-VALID',DYANE_ANALYTICS_ENV:'test',CONTEXT:'deploy-preview',DYANE_ANALYTICS_TEST_GTM_AUTH:'test_authorization_fixture',DYANE_ANALYTICS_TEST_GTM_PREVIEW:'env-2'}
+ assert.match(gtmScriptSource(trackingConfig(env)),/gtm_preview=env-2/)
+ assert.equal(trackingConfig({...env,CONTEXT:'production'}).enabled,false)
+ assert.equal(trackingConfig({...env,DYANE_ANALYTICS_TEST_GTM_PREVIEW:'env-1'}).gtmTestEnvironment,undefined)
+ const production=trackingConfig({...env,CONTEXT:'production',DYANE_ANALYTICS_ENV:'production',DYANE_ANALYTICS_DEPLOYMENT:'production'})
+ assert.equal(production.gtmTestEnvironment,undefined)
+ assert.equal(gtmScriptSource(production),'https://www.googletagmanager.com/gtm.js?id=GTM-VALID')
 })
 test('UTMs: first/last touch survive direct/Stripe return; rejected emails, secrets and expired input',()=>{
  const first=attribution.campaignFromUrl('https://www.dyaneparis.com/?utm_source=meta&utm_medium=paid_social&utm_campaign=noel-2026&email=alice@example.com&client_secret=secret')
