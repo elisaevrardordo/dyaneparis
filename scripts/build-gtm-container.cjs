@@ -19,6 +19,13 @@ const triggers=[{...base,triggerId:'5',name:'DYANE - Google Initialization',type
  trigger('2','DYANE - GA4 events','^(page_view|view_item|add_to_cart|remove_from_cart|begin_checkout|purchase|generate_lead)$',[eq(dl('Analytics destination'),'true')]),
  trigger('3','DYANE - Meta events','^(page_view|view_item|add_to_cart|begin_checkout|purchase|generate_lead)$',[eq(dl('Meta destination'),'true')]),
  trigger('4','DYANE - Clarity on safe pages','^page_view$',[eq(dl('Clarity destination'),'true'),eq(dl('Clarity allowed'),'true')])]
+// Validate destinations independently of consent: production may only use the
+// official IDs supplied by the site, while TEST must use distinct destinations.
+variables.push({...base,variableId:'22',name:'DYANE - Destination isolation',type:'jsm',
+ parameter:[p('javascript',fs.readFileSync('config/analytics/destination-guard.js','utf8'))]})
+for(const item of triggers) {
+ if(item.type !== 'CONSENT_INIT') item.filter.push(eq('{{DYANE - Destination isolation}}','true'))
+}
 const consentTypes=['analytics_storage','ad_storage','ad_user_data','ad_personalization','clarity_storage','functionality_storage','security_storage','personalization_storage']
 const mapValue=(entries)=>({type:3,mapKey:Object.keys(entries).map(string=>({type:1,string})),mapValue:Object.values(entries).map(value=>typeof value==='boolean'?{type:8,boolean:value}:{type:1,string:value})})
 const permissions=[
@@ -73,7 +80,7 @@ const tags=[
  tag('4','DYANE - Meta Pixel events','html',[p('html',meta),p('supportDocumentWrite',false,'BOOLEAN')],['3'],consent('ad_storage','ad_user_data','ad_personalization')),
  tag('5','DYANE - Microsoft Clarity','html',[p('html',clarity),p('supportDocumentWrite',false,'BOOLEAN')],['4'],consent('clarity_storage','analytics_storage'),{tagFiringOption:'ONCE_PER_LOAD'}),
 ]
-const output={exportFormatVersion:2,exportTime:'2026-12-03 00:00:00',containerVersion:{...base,containerVersionId:'0',name:'DYANE - Consent Basic and ecommerce - REVIEW BEFORE PUBLISH',container:{...base,name:'Dyane Paris',publicId:'GTM-5C9N4K6J',usageContext:['WEB']},tag:tags,trigger:triggers,variable:variables,builtInVariable:[{...base,name:'Event',type:'EVENT'}],customTemplate:[{...base,templateId:'1',name:'DYANE - Consent bridge v1',templateData}]}}
+const output={exportFormatVersion:2,exportTime:'2026-12-03 00:00:00',containerVersion:{...base,containerVersionId:'0',name:'DYANE - Production consent and ecommerce with destination isolation',container:{...base,name:'Dyane Paris',publicId:'GTM-5C9N4K6J',usageContext:['WEB']},tag:tags,trigger:triggers,variable:variables,builtInVariable:[{...base,name:'Event',type:'EVENT'}],customTemplate:[{...base,templateId:'1',name:'DYANE - Consent bridge v1',templateData}]}}
 fs.writeFileSync('config/analytics/GTM-DYANE-import.json',JSON.stringify(output,null,2)+'\n')
 fs.writeFileSync('config/analytics/DYANE-consent.tpl',templateData)
 fs.writeFileSync('config/analytics/meta-pixel.html',meta+'\n')

@@ -5,7 +5,7 @@
     "accountId": "0",
     "containerId": "0",
     "containerVersionId": "0",
-    "name": "DYANE - Consent Basic and ecommerce - REVIEW BEFORE PUBLISH",
+    "name": "DYANE - Production consent and ecommerce with destination isolation",
     "container": {
       "accountId": "0",
       "containerId": "0",
@@ -609,6 +609,21 @@
                 "value": "true"
               }
             ]
+          },
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{DYANE - Destination isolation}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "true"
+              }
+            ]
           }
         ]
       },
@@ -657,6 +672,21 @@
                 "value": "true"
               }
             ]
+          },
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{DYANE - Destination isolation}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "true"
+              }
+            ]
           }
         ]
       },
@@ -691,6 +721,21 @@
                 "type": "TEMPLATE",
                 "key": "arg0",
                 "value": "{{DYANE - Meta destination}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "true"
+              }
+            ]
+          },
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{DYANE - Destination isolation}}"
               },
               {
                 "type": "TEMPLATE",
@@ -747,6 +792,21 @@
                 "type": "TEMPLATE",
                 "key": "arg0",
                 "value": "{{DYANE - Clarity allowed}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "true"
+              }
+            ]
+          },
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{DYANE - Destination isolation}}"
               },
               {
                 "type": "TEMPLATE",
@@ -1155,6 +1215,20 @@
             "type": "INTEGER",
             "key": "dataLayerVersion",
             "value": "2"
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "variableId": "22",
+        "name": "DYANE - Destination isolation",
+        "type": "jsm",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "javascript",
+            "value": "function() {\n  var environment = {{DYANE - Environment}};\n  var ga4 = {{DYANE - GA4 ID}};\n  var meta = {{DYANE - Meta ID}};\n  var clarity = {{DYANE - Clarity ID}};\n  var official = ga4 === 'G-PWMTG11R5L' && meta === '1029199399507354' && clarity === 'zngtwckw59';\n  if (environment === 'production') return official;\n  return environment === 'test' && /^G-[A-Z0-9]+$/.test(ga4 || '') && /^\\d+$/.test(meta || '')\n    && /^[a-z0-9]+$/.test(clarity || '') && ga4 !== 'G-PWMTG11R5L'\n    && meta !== '1029199399507354' && clarity !== 'zngtwckw59';\n}\n"
           }
         ]
       }

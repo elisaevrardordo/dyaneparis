@@ -1,0 +1,267 @@
+{
+  "exportFormatVersion": 2,
+  "exportTime": "2026-12-04 12:00:00",
+  "containerVersion": {
+    "accountId": "6410271832",
+    "containerId": "301217275",
+    "containerVersionId": "0",
+    "name": "DYANE - Production destination isolation",
+    "description": "Owner-approved production activation. Prevent TEST IDs in production. Provider tags and consent protections unchanged. IDs remain supplied by site environment variables.",
+    "container": {
+      "accountId": "6410271832",
+      "containerId": "301217275",
+      "name": "www.dyaneparis.com",
+      "publicId": "GTM-5C9N4K6J",
+      "usageContext": [
+        "WEB"
+      ]
+    },
+    "trigger": [
+      {
+        "accountId": "6410271832",
+        "containerId": "301217275",
+        "triggerId": "5",
+        "name": "DYANE - Meta events",
+        "type": "CUSTOM_EVENT",
+        "filter": [
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{DYANE - Meta destination}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "true"
+              }
+            ]
+          },
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{DYANE - Destination isolation}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "true"
+              }
+            ]
+          }
+        ],
+        "customEventFilter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{_event}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(page_view|view_item|add_to_cart|begin_checkout|purchase|generate_lead)$"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "6410271832",
+        "containerId": "301217275",
+        "triggerId": "16",
+        "name": "DYANE - Clarity on safe pages",
+        "type": "CUSTOM_EVENT",
+        "filter": [
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{DYANE - Clarity destination}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "true"
+              }
+            ]
+          },
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{DYANE - Clarity allowed}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "true"
+              }
+            ]
+          },
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{DYANE - Destination isolation}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "true"
+              }
+            ]
+          }
+        ],
+        "customEventFilter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{_event}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^page_view$"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "6410271832",
+        "containerId": "301217275",
+        "triggerId": "21",
+        "name": "DYANE - GA4 events",
+        "type": "CUSTOM_EVENT",
+        "filter": [
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{DYANE - Analytics destination}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "true"
+              }
+            ]
+          },
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{DYANE - Destination isolation}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "true"
+              }
+            ]
+          }
+        ],
+        "customEventFilter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{_event}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^(page_view|view_item|add_to_cart|remove_from_cart|begin_checkout|purchase|generate_lead)$"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "6410271832",
+        "containerId": "301217275",
+        "triggerId": "35",
+        "name": "DYANE - Google Initialization",
+        "type": "INIT",
+        "filter": [
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{DYANE - Analytics destination}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "true"
+              }
+            ]
+          },
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{DYANE - Destination isolation}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "true"
+              }
+            ]
+          }
+        ],
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "supportLegacyConfigBehavior",
+            "value": "false"
+          }
+        ]
+      }
+    ],
+    "variable": [
+      {
+        "accountId": "6410271832",
+        "containerId": "301217275",
+        "variableId": "100",
+        "name": "DYANE - Destination isolation",
+        "type": "jsm",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "javascript",
+            "value": "function() {\n  var environment = {{DYANE - Environment}};\n  var ga4 = {{DYANE - GA4 ID}};\n  var meta = {{DYANE - Meta ID}};\n  var clarity = {{DYANE - Clarity ID}};\n  var official = ga4 === 'G-PWMTG11R5L' && meta === '1029199399507354' && clarity === 'zngtwckw59';\n  if (environment === 'production') return official;\n  return environment === 'test' && /^G-[A-Z0-9]+$/.test(ga4 || '') && /^\\d+$/.test(meta || '')\n    && /^[a-z0-9]+$/.test(clarity || '') && ga4 !== 'G-PWMTG11R5L'\n    && meta !== '1029199399507354' && clarity !== 'zngtwckw59';\n}\n"
+          }
+        ]
+      }
+    ]
+  }
+}
