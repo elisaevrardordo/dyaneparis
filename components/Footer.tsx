@@ -65,7 +65,6 @@ export default function Footer() {
     </div>
     {currentPath === '/' && <AlcoholNotice inline variant="footer" />}
     <div className={styles.branding}>
-      <p className={styles.alcohol} id="consommation-responsable">L'abus d'alcool est dangereux pour la santé. À consommer avec modération.</p>
       <Link className={styles.wordmark} href={localizedPath(locale)} aria-label={t('Accueil Dyane Paris', 'Dyane Paris home')}><BrandWordmark /></Link>
     </div>
   </footer>
