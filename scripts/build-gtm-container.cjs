@@ -15,7 +15,7 @@ const variables=Object.entries(variableNames).map(([name,key],i)=>({...base,vari
 const dl=name=>'{{DYANE - '+name+'}}'
 const eq=(a,b)=>({type:'EQUALS',parameter:[p('arg0',a),p('arg1',b)]})
 const trigger=(id,name,pattern,filter=[])=>({...base,triggerId:id,name,type:'CUSTOM_EVENT',customEventFilter:[{type:'MATCH_REGEX',parameter:[p('arg0','{{_event}}'),p('arg1',pattern)]}],filter})
-const triggers=[{...base,triggerId:'1',name:'DYANE - Consent Initialization',type:'CONSENT_INIT'},
+const triggers=[{...base,triggerId:'5',name:'DYANE - Google Initialization',type:'INIT',filter:[eq(dl('Analytics destination'),'true')]},{...base,triggerId:'1',name:'DYANE - Consent Initialization',type:'CONSENT_INIT'},
  trigger('2','DYANE - GA4 events','^(page_view|view_item|add_to_cart|remove_from_cart|begin_checkout|purchase|generate_lead)$',[eq(dl('Analytics destination'),'true')]),
  trigger('3','DYANE - Meta events','^(page_view|view_item|add_to_cart|begin_checkout|purchase|generate_lead)$',[eq(dl('Meta destination'),'true')]),
  trigger('4','DYANE - Clarity on safe pages','^page_view$',[eq(dl('Clarity destination'),'true'),eq(dl('Clarity allowed'),'true')])]
@@ -67,7 +67,7 @@ const campaign={'campaign_source':dl('Campaign source'),'campaign_medium':dl('Ca
 const settings={send_page_view:'false',page_location:dl('Page location'),page_referrer:dl('Page referrer'),allow_google_signals:'false',allow_ad_personalization_signals:'false',cookie_expires:'15552000',cookie_update:'false',...campaign}
 const tags=[
  tag('1','DYANE - Consent bridge','cvt_0_1',[],['1'],{consentStatus:'NOT_NEEDED'},{tagFiringOption:'ONCE_PER_LOAD'}),
- tag('2','DYANE - Google tag','googtag',[p('tagId',dl('GA4 ID')),table('configSettingsTable',settings,'parameter','parameterValue')],['2'],consent('analytics_storage'),{tagFiringOption:'ONCE_PER_LOAD'}),
+ tag('2','DYANE - Google tag','googtag',[p('tagId',dl('GA4 ID')),table('configSettingsTable',settings,'parameter','parameterValue')],['5'],consent('analytics_storage'),{tagFiringOption:'ONCE_PER_LOAD'}),
  tag('3','DYANE - GA4 event','gaawe',[p('eventName','{{Event}}'),p('measurementIdOverride',dl('GA4 ID')),p('sendEcommerceData',true,'BOOLEAN'),p('getEcommerceDataFrom','dataLayer'),p('enhancedUserId',false,'BOOLEAN'),
  table('eventSettingsTable',{event_id:dl('Event ID'),page_location:dl('Page location'),page_referrer:dl('Page referrer'),form_id:dl('Form ID'),first_campaign_source:dl('First campaign source'),first_campaign_medium:dl('First campaign medium'),first_campaign_name:dl('First campaign name'),tracking_environment:dl('Environment'),...campaign},'parameter','parameterValue')],['2'],consent('analytics_storage'),{setupTag:[{tagName:'DYANE - Google tag',stopOnSetupFailure:true}]}),
  tag('4','DYANE - Meta Pixel events','html',[p('html',meta),p('supportDocumentWrite',false,'BOOLEAN')],['3'],consent('ad_storage','ad_user_data','ad_personalization')),
@@ -78,4 +78,4 @@ fs.writeFileSync('config/analytics/GTM-DYANE-import.json',JSON.stringify(output,
 fs.writeFileSync('config/analytics/DYANE-consent.tpl',templateData)
 fs.writeFileSync('config/analytics/meta-pixel.html',meta+'\n')
 fs.writeFileSync('config/analytics/clarity.html',clarity+'\n')
-console.log('Generated 5 tags, 4 triggers, '+variables.length+' variables and 1 consent template.')
+console.log('Generated 5 tags, 5 triggers, '+variables.length+' variables and 1 consent template.')

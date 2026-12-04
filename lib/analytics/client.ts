@@ -183,7 +183,10 @@ export function applyTrackingConsent(next: Consent | null) {
   }
   if (config && trackingAllowed() && Object.values(choices).some(Boolean) && !document.getElementById('dyane-gtm')) {
     window.dataLayer ??= []
-    window.dataLayer.push({ tracking_config: { ga4_id: config?.ga4Id, meta_pixel_id: config?.metaPixelId, clarity_id: config?.clarityId } })
+    // Google initialization must receive the sanitized context before its first event.
+    window.dataLayer.push({ tracking_config: { ga4_id: config?.ga4Id, meta_pixel_id: config?.metaPixelId, clarity_id: config?.clarityId },
+      ...safePage(location.href), page_referrer: document.referrer ? safeReferrer(document.referrer) : '',
+      destinations: destinations(), campaign: campaignContext(), tracking_environment: config.environment })
     window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
     const script = document.createElement('script')
     script.id = 'dyane-gtm'; script.async = true
@@ -235,7 +238,7 @@ export async function trackPurchase(order: string) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 8000)
   try {
-    const response = await fetch('/api/analytics/purchase', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
+    const response = await fetch('/api/stripe/analytics-purchase', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order, purposes }), signal: controller.signal })
     if (!response.ok) return
     const data = await response.json()

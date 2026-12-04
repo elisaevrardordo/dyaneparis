@@ -1,3 +1,5 @@
+> Mise à jour du 4 décembre : voir `PREVIEW_CONSOLIDATION_20261203.md` pour l’état réel de la recette et les réglages déjà réalisés. GA4 TEST : `G-WGHJ08CVV8`. Le JSON final ajoute un déclencheur d’initialisation Google et doit être réimporté/fusionné puis recontrôlé dans Tag Assistant. Aucun conteneur publié par cette intervention.
+
 # Dyane Paris — Suivi analytique et marketing
 
 Préparation du 3 décembre 2026. Aucune publication GTM, aucun déploiement ni changement de base de production effectué.
@@ -47,7 +49,7 @@ L’examen du HTML public a aussi révélé `/.netlify/scripts/rum` et `/.netlif
 
 Les items comprennent SKU, nom, catégorie, marque, format, quantité et prix. Devise EUR. Aucun nom de client, initiales personnalisées, texte de formulaire, e-mail, téléphone ou secret Stripe n’entre dans les événements. Les adresses de pages GA4 sont nettoyées de leur requête et fragment ; le référent est réduit à son origine. Meta et Clarity inspectent aussi l’URL eux-mêmes : leur chargement est interdit si l’URL ou le référent portent des paramètres inconnus ou sensibles. Seuls des UTM au format de slug, fbclid, et les paramètres de retour de commande strictement contrôlés sont tolérés. Ne jamais placer de données clients dans les UTM.
 
-**Achat** : le navigateur ne peut imposer ni montant ni produit. `/api/analytics/purchase` exige l’origine du site et le cookie HMAC existant d’accès à la commande. Il lit uniquement les commandes `paid` de l’intégration commerciale, revérifie le compte, la session, le mode live/test, l’état `complete/paid`, la devise, les références et les lignes Stripe. Aucun achat n’est déduit d’un simple paramètre `result=returned`.
+**Achat** : le navigateur ne peut imposer ni montant ni produit. `/api/stripe/analytics-purchase` exige l’origine du site et le cookie HMAC existant d’accès à la commande. Il lit uniquement les commandes `paid` de l’intégration commerciale, revérifie le compte, la session, le mode live/test, l’état `complete/paid`, la devise, les références et les lignes Stripe. Aucun achat n’est déduit d’un simple paramètre `result=returned`.
 
 GA4 : `value` = articles nets de TVA et livraison ; `tax` = TVA totale ; `shipping` = livraison hors taxe. Meta : `value` = `paid_total`, soit le montant TTC effectivement payé, livraison comprise. Tenir compte de cette différence dans les comparaisons de revenus.
 
@@ -78,7 +80,7 @@ Préparer, puis appliquer uniquement après validation et sauvegarde, `database/
 
 ## Importer le conteneur Google Tag Manager
 
-Aucun accès d’écriture à l’interface GTM n’était disponible dans les outils connectés. Le fichier `config/analytics/GTM-DYANE-import.json` est préparé au format d’export GTM v2 et contient **5 balises, 4 déclencheurs, 21 variables et un modèle de consentement**. Les références et le code des balises ont été testés localement ; son import réel dans Google doit encore être validé.
+Aucun accès d’écriture à l’interface GTM n’était disponible dans les outils connectés. Le fichier `config/analytics/GTM-DYANE-import.json` est préparé au format d’export GTM v2 et contient **5 balises, 5 déclencheurs, 21 variables et un modèle de consentement**. Les références et le code des balises ont été testés localement ; son import réel dans Google doit encore être validé.
 
 1. Ouvrir GTM-5C9N4K6J et exporter d’abord sa version actuelle (Admin > Exporter le conteneur).
 2. Créer un espace de travail de revue dans ce conteneur existant, sans nouveau compte.
@@ -86,7 +88,7 @@ Aucun accès d’écriture à l’interface GTM n’était disponible dans les o
 4. Choisir **Fusionner** et **Renommer les balises, déclencheurs et variables en conflit**. Examiner tous les conflits. Ne pas choisir Écraser, qui pourrait supprimer une configuration existante.
 5. Vérifier le modèle **DYANE - Consent bridge v1** et ses permissions : appel uniquement aux deux fonctions globales de consentement et accès aux types de consentement déclarés. Le fichier `.tpl` séparé permet de réimporter le modèle si nécessaire.
 6. Vérifier que la balise de consentement utilise **Consent Initialization**. Toutes les autres balises utilisent uniquement les événements et les destinations du site, jamais All Pages, History Change, clic générique ou soumission générique.
-7. Vérifier `send_page_view=false`, Google Signals et personnalisation publicitaire Google désactivés. Le Google tag est exécuté une fois par chargement et précède la balise GA4 via séquençage.
+7. Vérifier `send_page_view=false`, Google Signals et personnalisation publicitaire Google désactivés. Le Google tag est exécuté à l’initialisation, une fois par chargement, avec le contexte nettoyé déjà présent dans la dataLayer. Le séquençage le conserve également avant la balise événement GA4 lorsque le consentement arrive plus tard.
 8. Les IDs sont lus dans `tracking_config` fourni par les variables d’environnement ; ne pas ajouter de seconde balise GA4/Meta/Clarity dans Next.js ou Netlify.
 9. Lancer **Prévisualiser** sur une recette autorisée et contrôler les scénarios ci-dessous. **Ne pas cliquer Envoyer/Publier** sans validation séparée.
 

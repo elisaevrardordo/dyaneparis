@@ -143,8 +143,8 @@ test('purchase endpoint: same-origin/order cookie/mode guards run before Stripe 
   '@/lib/stripe/store':{orderPool:()=>({query:async sql=>({rows:sql.includes('order_items')?lines:[order()]})}),transaction:async cb=>cb({})},
   '@/lib/analytics/purchase':{confirmedPurchase,claimPurchase:async()=>{claims++;return {analytics:true,marketing:false}}},
  }
- const route=load('app/api/analytics/purchase/route.ts',deps)
- const req=(body={order:id,purposes:['analytics']},headers={})=>new Request('http://localhost/api/analytics/purchase',{method:'POST',headers:{origin:'http://localhost','content-type':'application/json',cookie:'owner=yes',...headers},body:JSON.stringify(body)})
+ const route=load('app/api/stripe/analytics-purchase/route.ts',deps)
+ const req=(body={order:id,purposes:['analytics']},headers={})=>new Request('http://localhost/api/stripe/analytics-purchase',{method:'POST',headers:{origin:'http://localhost','content-type':'application/json',cookie:'owner=yes',...headers},body:JSON.stringify(body)})
  for(const [request,status] of [[req(undefined,{origin:'https://attacker.test'}),403],[req(undefined,{cookie:''}),404],[req({order:id,purposes:['analytics'],value:0.01}),400],[req({order:id,purposes:['ads']}),400],[req({order:id,purposes:['analytics']},{'content-type':'text/plain'}),415]]) assert.equal((await route.POST(request)).status,status)
  assert.equal(reads,0);assert.equal(claims,0)
  const response=await route.POST(req());assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'private, no-store');const data=await response.json();assert.equal(data.ecommerce.value,154.17);assert.equal(data.event_id,'purchase_'+id);assert.equal(reads,1);assert.equal(claims,1)
@@ -164,6 +164,10 @@ test('GTM JSON references, consent defaults, destination gates and scripts are i
  assert.equal(container.tag.find(t=>t.name==='DYANE - GA4 event').setupTag[0].tagName,'DYANE - Google tag')
  const config=container.tag.find(t=>t.type==='googtag').parameter.find(p=>p.key==='configSettingsTable').list
  assert.equal(config.find(row=>row.map[0].value==='send_page_view').map[1].value,'false')
+ const googleTag=container.tag.find(t=>t.type==='googtag')
+ const initialization=container.trigger.find(t=>googleTag.firingTriggerId.includes(t.triggerId))
+ assert.equal(initialization.type,'INIT')
+ assert.equal(initialization.filter[0].parameter[0].value,'{{DYANE - Analytics destination}}')
 })
 
 test('Meta and Clarity GTM snippets fail closed and use only explicit event payloads',()=>{
@@ -191,4 +195,13 @@ test('current product re-consent is deduplicated separately for GA4 and Meta',()
  let es=b.window.dataLayer.filter(e=>e.event==='view_item');assert.equal(es.length,1);assert.equal(es[0].page_path,'/sculptures/dyane-no1-pornstar-martini-150cl')
  b.client.applyTrackingConsent(consent.consentRecord({...choices,experience:false}));view()
  es=b.window.dataLayer.filter(e=>e.event==='view_item');assert.equal(es.length,2);assert.equal(es[1].destinations.analytics,false);assert.equal(es[1].destinations.marketing,true)
+})
+
+test('Google initialization receives the sanitized URL and selected destination before GTM loads',()=>{
+ const b=browser({url:'https://www.dyaneparis.com/panier?email=private@example.test&client_secret=secret#bank'});
+ b.client.applyTrackingConsent(consent.consentRecord({analytics:true,marketing:false,experience:false}));
+ const initial=b.window.dataLayer[0];assert.equal(initial.page_location,'https://www.dyaneparis.com/panier');
+ assert.equal(initial.destinations.analytics,true);assert.equal(initial.destinations.marketing,false);
+ assert.equal(JSON.stringify(initial).includes('private@example.test'),false);assert.equal(JSON.stringify(initial).includes('secret'),false);
+ assert.equal(b.window.dataLayer[1].event,'gtm.js');
 })

@@ -1,7 +1,7 @@
 import localFont from 'next/font/local'
 
 const cormorant = localFont({
-  src: '../../public/fonts/cart/CormorantGaramond-Regular.ttf',
+  src: '../../public/fonts/cart/CormorantGaramond-Regular.woff2',
   weight: '400',
   style: 'normal',
   display: 'swap',
@@ -9,8 +9,8 @@ const cormorant = localFont({
 })
 const jost = localFont({
   src: [
-    { path: '../../public/fonts/cart/Jost-Light.ttf', weight: '300', style: 'normal' },
-    { path: '../../public/fonts/cart/Jost-Medium.ttf', weight: '500', style: 'normal' },
+    { path: '../../public/fonts/cart/Jost-Light.woff2', weight: '300', style: 'normal' },
+    { path: '../../public/fonts/cart/Jost-Medium.woff2', weight: '500', style: 'normal' },
   ],
   display: 'swap',
   variable: '--font-cart-sans',

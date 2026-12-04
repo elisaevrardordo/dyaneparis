@@ -11,7 +11,7 @@ import styles from '@/components/cart/CartPage.module.css'
 export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
-  return { title: locale === 'en' ? 'My shopping bag' : 'Mon panier', robots: { index: false, follow: true }, alternates: { canonical: localizedUrl(locale, '/panier'), languages: {} } }
+  return { title: locale === 'en' ? 'My shopping bag' : 'Mon panier', description: locale === 'en' ? 'Review your selected Dyane Paris creations and continue to secure checkout.' : 'Retrouvez les créations Dyane Paris sélectionnées et poursuivez vers le paiement sécurisé.', robots: { index: false, follow: true }, alternates: { canonical: localizedUrl(locale, '/panier'), languages: {} } }
 }
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
