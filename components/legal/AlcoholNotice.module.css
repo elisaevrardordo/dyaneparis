@@ -3,11 +3,11 @@
 .notice.inline{position:static;z-index:auto;margin-block:16px;width:100%}
 
 /* Compact footer draft for private review; the payment notice retains its statutory model. */
-.notice.footer{position:static;z-index:auto;min-height:60px;margin:0;border:0;padding:4px clamp(24px,3.2vw,64px);gap:10px;background:#fff}
-.footer .copy{width:min(100%,760px)}
+.notice.footer{position:static;z-index:auto;min-height:60px;margin:0;border:0;padding:8px clamp(24px,3.2vw,64px);flex-direction:column;gap:6px;background:#fff}
+.footer .copy{display:grid;gap:3px;width:min(100%,760px)}
 .footer .copy .title{font-size:10px!important;line-height:1.35!important}
 .footer .copy .detail{font-size:9.5px!important;line-height:1.4!important}
-.footer .copy .reference{font-size:8px!important;line-height:1.4!important;margin-top:1px}
-.footer .republic{width:38px;height:34px;flex-basis:38px}
+.footer .copy .reference{text-align:center;font-size:9px!important;line-height:1.4!important;margin-top:0}
+.footer .republic{width:38px;height:34px;flex:0 0 34px}
 .footer .republic img{width:380px;height:52.25px;left:-13.5px;top:-8px}
-@media(max-width:600px){.notice.footer{gap:8px;padding-block:4px}.footer .copy .title{font-size:10px!important}.footer .copy .detail{font-size:9.5px!important}.footer .copy .reference{font-size:8px!important}}
+@media(max-width:600px){.notice.footer{gap:6px;padding-block:8px}.footer .copy .detail{margin-top:0}}
