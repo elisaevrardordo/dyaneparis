@@ -1,4 +1,4 @@
-> Mise à jour du 4 décembre : voir `PREVIEW_CONSOLIDATION_20261203.md` pour l’état réel de la recette et les réglages déjà réalisés. GA4 TEST : `G-WGHJ08CVV8`. Le JSON final ajoute un déclencheur d’initialisation Google et doit être réimporté/fusionné puis recontrôlé dans Tag Assistant. Aucun conteneur publié par cette intervention.
+> État du 4 décembre 2026 : trois destinations TEST intégrées et réceptions réelles vérifiées. Version GTM 4 enregistrée dans Latest, sans publication Live. Consulter les résultats et limites ci-dessous ; aucune activation de production autorisée.
 
 # Dyane Paris — Suivi analytique et marketing
 
@@ -12,7 +12,7 @@ Le brouillon importé dans GTM a été corrigé pour initialiser la balise Googl
 
 Le snippet de l'environnement GTM existant **Latest** peut être activé exclusivement en TEST par `DYANE_ANALYTICS_TEST_GTM_AUTH` et `DYANE_ANALYTICS_TEST_GTM_PREVIEW`, saisis dans les variables du Deploy Preview. Le code ignore ces paramètres en production, refuse `env-1` et refuse le mode TEST avec `CONTEXT=production`. Le code d'autorisation du snippet est destiné au navigateur ; ce n'est pas une clé d'API serveur. Ne jamais copier un secret Stripe dans ces champs. Latest suit la dernière version enregistrée : vérifier toute nouvelle version avant de l'utiliser pour la recette.
 
-Le bootstrap Meta et son démarrage consenti ont ensuite été corrigés dans la versions **3 et 4**, toujours sans publication Live. Les valeurs booléennes de confidentialité sont aussi mises en file avant le chargement GTM pour neutraliser les configurations Google implicites. Les diagnostics réseau TEST écrivent uniquement dans la console du navigateur une liste de champs autorisés ; aucun payload, identifiant visiteur, URL complète ou référent n’est copié.
+Le bootstrap Meta et son démarrage consenti ont ensuite été corrigés dans les versions **3 et 4**, toujours sans publication Live. Les valeurs booléennes de confidentialité sont aussi mises en file avant le chargement GTM pour neutraliser les configurations Google implicites. Les diagnostics réseau TEST écrivent uniquement dans la console du navigateur une liste de champs autorisés ; aucun payload, identifiant visiteur, URL complète ou référent n’est copié.
 
 Les résultats de réception réelle et les limites encore ouvertes sont consignés dans le rapport de recette ; l'enregistrement de variables ou d'une version GTM ne constitue pas une preuve de réception par un prestataire.
 Base : commit de production `148f8d631a5c4943f8089c3fd6ca7cd78a4f4586`, récupéré dans une branche isolée `codex/analytics-consent-20261203`. Le dossier de travail habituel, qui comporte d’autres modifications, n’a pas été modifié.
@@ -71,7 +71,7 @@ Une table indépendante `dyane_analytics_purchase_claims`, clé unique `(order_i
 
 ## Variables Netlify — configuration manuelle restante
 
-Le connecteur Netlify a refusé la création des variables avec **HTTP 403**. Aucune variable n’a pu être ajoutée par cet outil. Le fichier `config/analytics/netlify.production.env` contient les valeurs publiques prêtes à saisir.
+Le connecteur Netlify a refusé les écritures avec **HTTP 403**. Les variables TEST ont ensuite été saisies par l’interface, uniquement dans Deploy Previews. Les valeurs officielles et le mode de production désactivé sont préservés. Le fichier `config/analytics/netlify.production.env` reste un modèle de configuration pour une activation ultérieure approuvée.
 
 Dans le projet **dyaneparis-migration** > Project configuration > Environment variables, créer uniquement pour le contexte **Production**, avec les scopes **Builds et Functions** :
 
@@ -86,28 +86,28 @@ NEXT_PUBLIC_CLARITY_ID=zngtwckw59
 
 Laisser `DYANE_ANALYTICS_ENV=disabled` jusqu’à validation de l’ensemble. Le passer à `production` seulement avec l’autorisation d’activation et de déploiement. Ce marqueur explicite fonctionne aussi dans les Functions, où les variables automatiques de build comme CONTEXT ne sont pas garanties. Ces identifiants sont publics ; ne jamais y mettre un secret. La clé Stripe et la base sont celles déjà utilisées côté serveur, sans nouvelle exposition.
 
-Pour **Deploy Preview**, Branch deploy et Dev : ne pas reprendre les identifiants de production et laisser le mode désactivé. Une recette isolée peut utiliser `DYANE_ANALYTICS_ENV=test`, `DYANE_ANALYTICS_DEPLOYMENT=local` et `DYANE_ANALYTICS_TEST_HOSTS=localhost,127.0.0.1,<hôte-preview-exact>` avec des ressources de test existantes. Aucun compte n’est créé par cette préparation. Les faux IDs des tests automatiques ne sont pas des comptes configurés.
+Pour Branch deploy et Dev : laisser le mode désactivé. Le Deploy Preview 11 est explicitement autorisé en TEST ; ne pas y reprendre les identifiants officiels. Une recette isolée peut utiliser `DYANE_ANALYTICS_ENV=test`, `DYANE_ANALYTICS_DEPLOYMENT=local` et `DYANE_ANALYTICS_TEST_HOSTS=localhost,127.0.0.1,<hôte-preview-exact>` avec des ressources de test existantes. Aucun compte n’est créé par cette préparation. Les faux IDs des tests automatiques ne sont pas des comptes configurés.
 
 Préparer, puis appliquer uniquement après validation et sauvegarde, `database/analytics/001_purchase_claims.sql` sur la base de commandes utilisée par le site. Cette migration crée une table indépendante et ne touche ni aux commandes, ni aux stocks. Elle n’est pas exécutée automatiquement par le build commercial. Son absence n’empêche pas le paiement : le suivi d’achat échoue sans bloquer la commande.
 
 ## Importer le conteneur Google Tag Manager
 
-Aucun accès d’écriture à l’interface GTM n’était disponible dans les outils connectés. Le fichier `config/analytics/GTM-DYANE-import.json` est préparé au format d’export GTM v2 et contient **5 balises, 5 déclencheurs, 21 variables et un modèle de consentement**. Les références et le code des balises ont été testés localement ; son import réel dans Google doit encore être validé.
+Le conteneur est déjà configuré dans GTM, version **4**, sans publication Live. Ne pas réimporter pour poursuivre cette recette. Le JSON fourni, format d’export GTM v2, contient **5 balises, 5 déclencheurs, 21 variables et un modèle de consentement** ; les étapes suivantes servent à restaurer ou reproduire la configuration après examen.
 
 1. Ouvrir GTM-5C9N4K6J et exporter d’abord sa version actuelle (Admin > Exporter le conteneur).
 2. Créer un espace de travail de revue dans ce conteneur existant, sans nouveau compte.
 3. Admin > Importer le conteneur > choisir le JSON fourni > sélectionner cet espace.
-4. Choisir **Fusionner** et **Renommer les balises, déclencheurs et variables en conflit**. Examiner tous les conflits. Ne pas choisir Écraser, qui pourrait supprimer une configuration existante.
+4. Choisir **Fusionner** et remplacer uniquement les conflits de même nom du périmètre **DYANE -** déjà installé. Examiner tous les conflits. Ne pas renommer ces objets, ce qui créerait une seconde installation, et ne pas choisir Écraser le conteneur.
 5. Vérifier le modèle **DYANE - Consent bridge v1** et ses permissions : appel uniquement aux deux fonctions globales de consentement et accès aux types de consentement déclarés. Le fichier `.tpl` séparé permet de réimporter le modèle si nécessaire.
 6. Vérifier que la balise de consentement utilise **Consent Initialization**. Toutes les autres balises utilisent uniquement les événements et les destinations du site, jamais All Pages, History Change, clic générique ou soumission générique.
 7. Vérifier `send_page_view=false`, Google Signals et personnalisation publicitaire Google désactivés. Le Google tag est exécuté à l’initialisation, une fois par chargement, avec le contexte nettoyé déjà présent dans la dataLayer. Le séquençage le conserve également avant la balise événement GA4 lorsque le consentement arrive plus tard.
 8. Les IDs sont lus dans `tracking_config` fourni par les variables d’environnement ; ne pas ajouter de seconde balise GA4/Meta/Clarity dans Next.js ou Netlify.
-9. Lancer **Prévisualiser** sur une recette autorisée et contrôler les scénarios ci-dessous. **Ne pas cliquer Envoyer/Publier** sans validation séparée.
+9. Lancer **Prévisualiser** sur une recette autorisée et contrôler les scénarios ci-dessous. **Ne pas publier Live** sans validation séparée. L’action « Créer une version » a été utilisée pour la recette Latest ; elle ne publie pas le conteneur.
 
 ## Google Analytics 4 — actions administrateur
 
 - Vérifier le flux **14771199546**, le domaine et l’ID **G-PWMTG11R5L**. Devise EUR ; fuseau Europe/Paris.
-- Désactiver les mesures automatiques des changements d’historique, des pages vues et des interactions de formulaires ; la configuration la plus simple est de désactiver la mesure améliorée pendant la recette. Le code fournit les pages vues et les formulaires explicitement. Retirer toute ancienne configuration qui recréerait ces événements.
+- **Réalisé sur le flux TEST 16474829876 uniquement : mesures améliorées désactivées le 4 décembre.** Les mesures automatiques des changements d’historique, pages vues et formulaires doivent rester désactivées avec cette installation. Le code fournit les pages vues et les formulaires explicitement. Retirer toute ancienne configuration qui recréerait ces événements.
 - Laisser Google Signals, collecte de données fournies par les utilisateurs et fonctionnalités publicitaires non nécessaires désactivés. Conservation détaillée : deux mois. Le conteneur limite les cookies Analytics à 180 jours sans prolongation automatique.
 - Vérifier que **purchase** est un événement clé ; marquer **generate_lead** si pertinent. Ne pas créer un second achat à partir d’une URL de remerciement.
 - Admin > Flux de données > Configurer les paramètres de la balise > Définir le trafic interne : saisir les IP fixes de l’équipe, sans les placer dans le code. Dans les filtres de données, commencer en mode Test, vérifier, puis Actif. Prévoir aussi l’exclusion du trafic développeur pour la recette ; conserver le bouton d’exclusion navigateur pour les IP dynamiques.
@@ -187,8 +187,23 @@ Après recette et uniquement sur validation : appliquer la migration, préparer 
 - [Légifrance : L3323-2](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000034110404/)
 - [Légifrance : L3323-4](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000049070860/)
 
-### Preuves de recette intermédiaires
+### Réceptions réelles vérifiées le 4 décembre
 
-Le 4 décembre, le navigateur local a observé des requêtes vers GA4 TEST (`page_view`, `view_item`, `add_to_cart`) et Meta TEST (`PageView`, `ViewContent`), ainsi que des réponses HTTP 204 du collecteur Clarity TEST. Le rapport Temps réel de la propriété GA4 TEST affiche effectivement les pages et consultations produit. Les statuts non exposés par Resource Timing ne sont pas assimilés à des réponses HTTP réussies. Les vérifications positives de paiement/achat, de traitement Meta et des transitions SPA restent à terminer. Le registre de déduplication et les contrôles de paiement sont couverts par la suite automatisée ; cela ne remplace pas un paiement Stripe TEST réellement confirmé.
+- **GA4 TEST** : Temps réel de la propriété 567145493 affiche `page_view`, `view_item`, `add_to_cart`, `begin_checkout` et **deux `purchase` pour deux commandes fictives distinctes**. Ces derniers sont des événements clés. Les deux commandes ont des UUID différents ; aucun nouvel achat lors du rechargement de leur confirmation. DebugView n’est pas déclaré vérifié.
+- **Meta TEST** : requêtes réelles vers 1189543233539533 ; Test Events affiche « Traitement terminé » pour PageView, ajout au panier, paiement initié et les deux achats, avec les eventID `purchase_<UUID>` correspondants. ViewContent observé sur le réseau. La page Paramètres du dataset reste bloquée en chargement : la désactivation d’Advanced Matching et des événements automatiques côté compte reste à confirmer ; le modèle applique déjà `autoConfig=false` et ne fournit aucun champ personnel.
+- **Clarity TEST** : SDK znpbb1q1co et collecteur réels ; réponses HTTP **204**. Masquage **Strict** enregistré, Microsoft Ads non associé et consentement publicitaire Microsoft refusé. Tableau de bord et enregistrements encore indisponibles dans l’interface au dernier contrôle ; le masquage d’un enregistrement traité n’est donc pas encore certifié.
+- **Consentement distant** : avant choix/refus puis rechargement, aucun script GTM/GA4/Meta/Clarity. Audience seule : Google TEST uniquement. Autorisation complète : trois destinations TEST. Retrait : rechargement sans les trois scripts. Préférences et refus contrôlés en FR/EN à 390 px, sans débordement horizontal. Les compteurs de diagnostic n’ont montré aucun identifiant officiel de destination ; l’ID du conteneur GTM est commun mais son snippet utilise exclusivement l’environnement Latest non publié.
+- **Doublons de navigation** : désactivation des mesures améliorées GA4 TEST après constat d’événements automatiques concurrents. Deux navigations successives (panier → œuvres → presse) donnent ensuite un seul `page_view` GA4 et un seul PageView Meta chacune. Garder cette configuration et la vérifier avant activation officielle.
+- **Stripe** : deux paiements réellement confirmés dans **Stripe Sandbox**, `livemode=false`, données et stock fictifs locaux. Un Checkout hébergé puis le parcours commercial **Elements** intégré, adresse FR et carte 4242. Pour Elements, événement signé relayé vers le vrai endpoint webhook **local**, réponse 200 y compris à sa répétition ; une seule transition et un seul signal par commande/finalité. Aucune livraison webhook distante déclarée validée : la protection privée Netlify est maintenue. Aucun e-mail réel envoyé, aucune donnée bancaire réelle, aucune base commerciale de production utilisée.
 
-Les **112 tests** de la suite et TypeScript passent après les correctifs. Le build Netlify du commit 23616e8 a compilé correctement puis échoué sur un faux positif de secrets scanning : un libellé public d’environnement GTM marquait la documentation et les fixtures. Les exemples sont remplacés sans désactivation du scanner ni exclusion de clés.
+Les statuts réseau non exposés par Resource Timing ne sont pas assimilés à des réponses HTTP réussies. Les interfaces GA4/Meta constituent les confirmations de traitement ; Clarity est confirmé au niveau du collecteur uniquement.
+
+Les **112 tests** de la suite et TypeScript passent. Compilation locale réussie et Deploy Preview Netlify `6b1284b6a4d6b827a5c09957` prêt au commit a47133d. Le build précédent a échoué sur un faux positif de secrets scanning concernant un libellé public GTM ; les exemples ont été corrigés sans désactivation du scanner ni exclusion de clés. 116 pages FR/EN et les liens internes sont contrôlés de nouveau après les correctifs.
+
+### Vérifications restantes avant validation de production
+
+1. Raccorder le Deploy Preview à une base de commandes sandbox explicitement identifiée et à ses services Stripe TEST. Le panier distant conserve sa protection en cas de disponibilité non vérifiable ; ne pas utiliser la base de production comme solution de repli. La SSO Netlify bloque potentiellement Stripe : ne pas l’enlever sans examen de la solution de protection.
+2. Confirmer les réglages Meta lorsque Paramètres charge, l’état des restrictions alcool et les paramètres précis des événements dans Test Events. Ne pas activer CAPI, catalogue, campagne ou paiement réel.
+3. Attendre la disponibilité des enregistrements Clarity, puis vérifier le masquage et l’absence de pages sensibles dans les enregistrements traités. Les réponses 204 ne suffisent pas à cette vérification visuelle.
+4. DebugView, wallets, 3-D Secure et scénarios de paiement refusé/différé à vérifier avec les moyens TEST appropriés. Les contrôles automatisés ne sont pas présentés comme une recette manuelle de chaque portefeuille.
+5. Revue visuelle et réglementaire de l’avertissement de vente aux mineurs sans cadre, puis validation explicite du commit et de l’activation avant toute publication. La maquette n’est pas une certification juridique.
