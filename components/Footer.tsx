@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import BrandWordmark from '@/components/BrandWordmark'
+import AlcoholNotice from '@/components/legal/AlcoholNotice'
 import FooterNewsletter from '@/components/layout/FooterNewsletter'
 import { cartFontVariables as footerFonts } from '@/components/cart/fonts'
 import { localizedPath } from '@/i18n/paths'
@@ -59,10 +60,13 @@ export default function Footer() {
       </div>
       <div className={styles.bottom}>
         <div className={styles.social}><span>{t('Suivez la Maison', 'Follow the House')}</span><a href="https://www.instagram.com/dyaneparis_/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
-        <Link className={styles.wordmark} href={localizedPath(locale)} aria-label={t('Accueil Dyane Paris', 'Dyane Paris home')}><BrandWordmark /></Link>
         <div className={styles.region}><span>{t('Pays/Région : France (Français)', 'Country/Region: France (English)')}</span><nav aria-label={t('Choisir la langue', 'Choose your language')}><Link href={localizedPath('fr', currentPath === '/' ? '' : currentPath)} lang="fr" hrefLang="fr" aria-current={!en ? 'page' : undefined}>FR</Link><span aria-hidden="true">/</span><Link href={localizedPath('en', currentPath === '/' ? '' : currentPath)} lang="en" hrefLang="en" aria-current={en ? 'page' : undefined}>EN</Link></nav></div>
       </div>
+    </div>
+    {currentPath === '/' && <AlcoholNotice inline variant="footer" />}
+    <div className={styles.branding}>
       <p className={styles.alcohol} id="consommation-responsable">L'abus d'alcool est dangereux pour la santé. À consommer avec modération.</p>
+      <Link className={styles.wordmark} href={localizedPath(locale)} aria-label={t('Accueil Dyane Paris', 'Dyane Paris home')}><BrandWordmark /></Link>
     </div>
   </footer>
 }

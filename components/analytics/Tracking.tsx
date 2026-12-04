@@ -1,8 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import Link from 'next/link'
-import { localizedPath } from '@/i18n/paths'
+import ConsentDialog from './ConsentDialog'
 import { CONSENT_KEY, consentRecord, denied, parseConsent, type Choices, type Consent } from '@/lib/analytics/consent'
 import { applyTrackingConsent, initializeTracking, INTERNAL_KEY, trackCommerce, trackPage, trackPurchase } from '@/lib/analytics/client'
 import type { TrackingConfig } from '@/lib/analytics/config'
@@ -36,10 +35,10 @@ export default function Tracking({ config, locale }: { config: TrackingConfig; l
   const [saved, setSaved] = useState<Consent | null>(null)
   const [draft, setDraft] = useState<Choices>(denied)
   const [open, setOpen] = useState(false)
+  const [dismissed, setDismissed] = useState(false)
   const [customize, setCustomize] = useState(false)
   const [storageError, setStorageError] = useState(false)
   const [internal, setInternal] = useState(false)
-  const heading = useRef<HTMLHeadingElement>(null)
   const opener = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     initializeTracking(config)
@@ -69,39 +68,22 @@ export default function Tracking({ config, locale }: { config: TrackingConfig; l
     try { localStorage.setItem(CONSENT_KEY, JSON.stringify(record)); setStorageError(false) } catch { setStorageError(true) }
     setSaved(record); setDraft(record); setOpen(false); setCustomize(false)
     applyTrackingConsent(record)
-    opener.current?.focus()
+    requestAnimationFrame(() => opener.current?.focus())
   }
-  const visible = adult && (!saved || open)
+  const visible = adult && ((!saved && !dismissed) || open)
+  function dismiss() { setDismissed(true); setOpen(false); setCustomize(false) }
   return <>
     {adult && <button className={s.opener} type="button" ref={opener} onClick={() => {
       setDraft(saved || denied); setOpen(true); setCustomize(true)
-      requestAnimationFrame(() => heading.current?.focus())
     }}>{t('Cookies', 'Cookie settings')}</button>}
-    {visible && <section className={s.banner} aria-labelledby="dyane-cookies-title" data-clarity-mask="true">
-      <h2 id="dyane-cookies-title" tabIndex={-1} ref={heading}>{t('Vos choix de confidentialité', 'Your privacy choices')}</h2>
-      <p>{t('Avec votre accord, Google Analytics mesure l’audience, Meta mesure nos campagnes publicitaires et Microsoft Clarity nous aide à comprendre la navigation grâce à des cartes de chaleur et des enregistrements masqués. Chaque finalité est facultative. Vous pouvez continuer vos achats en refusant.',
-        'With your permission, Google Analytics measures traffic, Meta measures advertising campaigns, and Microsoft Clarity helps us understand navigation with heatmaps and masked recordings. Each purpose is optional. You can shop if you refuse.')}</p>
-      <Link href={localizedPath(locale, '/cookies')}>{t('En savoir plus', 'Learn more')}</Link>
-      {customize && <fieldset className={s.options}><legend>{t('Choisir par finalité', 'Choose by purpose')}</legend>
-        <p>{t('Les fonctions nécessaires au panier, à la sécurité et au paiement restent actives.', 'Essential bag, security and payment features remain active.')}</p>
-        {(['analytics', 'marketing', 'experience'] as const).map(key => <label key={key}>
-          <input type="checkbox" checked={draft[key]} onChange={event => setDraft(value => ({ ...value, [key]: event.target.checked }))} />
-          {key === 'analytics' ? t('Mesure d’audience — Google Analytics 4', 'Traffic measurement — Google Analytics 4')
-            : key === 'marketing' ? t('Publicité et conversions — Meta', 'Advertising and conversions — Meta')
-              : t('Analyse de navigation et enregistrements masqués — Microsoft Clarity', 'Navigation analysis and masked recordings — Microsoft Clarity')}
-        </label>)}
-      </fieldset>}
-      <div className={s.actions}>
-        <button type="button" onClick={() => save(denied)}>{t('Tout refuser', 'Reject all')}</button>
-        <button type="button" onClick={() => save({ analytics: true, marketing: true, experience: true })}>{t('Tout accepter', 'Accept all')}</button>
-        {customize ? <button type="button" onClick={() => save(draft)}>{t('Enregistrer mes choix', 'Save my choices')}</button>
-          : <button type="button" onClick={() => setCustomize(true)}>{t('Personnaliser', 'Customize')}</button>}
-        {open && saved && <button type="button" onClick={() => { setOpen(false); opener.current?.focus() }}>{t('Fermer', 'Close')}</button>}
-      </div>
-      {storageError && <p role="status">{t('Votre choix s’applique à cette page. Votre navigateur ne permet pas de le conserver.', 'Your choice applies to this page. Your browser cannot save it.')}</p>}
-      {customize && <button className={s.internal} type="button" onClick={() => {
+    {visible && <ConsentDialog locale={locale} customize={customize} draft={draft} storageError={storageError} internal={internal}
+      onCustomize={() => setCustomize(true)} onChange={setDraft} onSave={save} onDismiss={dismiss}
+      onClose={() => {
+        setCustomize(false)
+        if (saved) { setOpen(false); requestAnimationFrame(() => opener.current?.focus()) }
+      }}
+      onToggleInternal={() => {
         try { localStorage.setItem(INTERNAL_KEY, internal ? 'false' : 'true'); location.reload() } catch { setStorageError(true) }
-      }}>{internal ? t('Réactiver la mesure sur ce navigateur', 'Enable measurement on this browser') : t('Exclure ce navigateur de la mesure (équipe Dyane)', 'Exclude this browser from measurement (Dyane team)')}</button>}
-    </section>}
+      }} />}
   </>
 }

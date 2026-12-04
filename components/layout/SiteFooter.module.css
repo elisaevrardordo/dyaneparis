@@ -28,3 +28,9 @@
 
 :global(#site-footer) .emailInput{background:#fff!important;border:1px solid #c9ccce!important;color:#343638!important}
 :global(#site-footer) .emailInput::placeholder{color:#74787b!important;opacity:1!important}
+
+.bottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-bottom:0}
+.branding{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 clamp(24px,3.2vw,64px) 12px;background:#fff}
+.branding .alcohol{padding:4px 0;font-size:11.5px;line-height:1.45}
+.branding .wordmark{width:196px;min-height:40px}
+@media(max-width:760px){.bottom{grid-template-columns:1fr;gap:8px}.branding{padding-inline:24px;padding-bottom:14px}.branding .wordmark{width:180px;grid-row:auto}}

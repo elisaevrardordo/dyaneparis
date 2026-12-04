@@ -7,7 +7,6 @@ import Header from '@/components/Header'
 import CartProvider from '@/components/commerce/CartProvider'
 import commerce from '@/components/commerce/Commerce.module.css'
 import { getSiteTheme } from '@/lib/siteTheme'
-import AlcoholNotice from '@/components/legal/AlcoholNotice'
 
 export default function SiteThemeShell({ children, catalogueOnly }: { children: ReactNode; catalogueOnly: boolean }) {
   const pathname = usePathname()
@@ -24,7 +23,7 @@ export default function SiteThemeShell({ children, catalogueOnly }: { children: 
       <Header catalogueOnly={catalogueOnly} />
       <div key={route} className={`site-page-transition ${/^\/oeuvres\/|^\/offrir-un-cocktail-de-luxe/.test(route) ? commerce.entry : ''}`} data-home-scroll-container={isHomePage || undefined}>
         {children}
-        {isHomePage ? <><AlcoholNotice inline /><Footer /></> : null}
+        {isHomePage ? <Footer /> : null}
       </div>
       {isHomePage ? null : <Footer />}
     </div></CartProvider>
