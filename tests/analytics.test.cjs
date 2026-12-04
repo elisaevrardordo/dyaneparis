@@ -38,8 +38,8 @@ test('production tracking fails closed on preview, development, wrong context an
  assert.equal(trackingConfig({...base,DYANE_ANALYTICS_ENV:'test'}).enabled,false)
 })
 test('GTM environment snippet is TEST-only; production ignores preview authorization and rejects TEST mode',()=>{
- const env={NEXT_PUBLIC_GTM_ID:'GTM-VALID',DYANE_ANALYTICS_ENV:'test',CONTEXT:'deploy-preview',DYANE_ANALYTICS_TEST_GTM_AUTH:'test_authorization_fixture',DYANE_ANALYTICS_TEST_GTM_PREVIEW:'env-2'}
- assert.match(gtmScriptSource(trackingConfig(env)),/gtm_preview=env-2/)
+ const env={NEXT_PUBLIC_GTM_ID:'GTM-VALID',DYANE_ANALYTICS_ENV:'test',CONTEXT:'deploy-preview',DYANE_ANALYTICS_TEST_GTM_AUTH:'test_authorization_fixture',DYANE_ANALYTICS_TEST_GTM_PREVIEW:'env-42'}
+ assert.match(gtmScriptSource(trackingConfig(env)),/gtm_preview=env-42/)
  assert.equal(trackingConfig({...env,CONTEXT:'production'}).enabled,false)
  assert.equal(trackingConfig({...env,DYANE_ANALYTICS_TEST_GTM_PREVIEW:'env-1'}).gtmTestEnvironment,undefined)
  const production=trackingConfig({...env,CONTEXT:'production',DYANE_ANALYTICS_ENV:'production',DYANE_ANALYTICS_DEPLOYMENT:'production'})
@@ -212,5 +212,18 @@ test('Google initialization receives the sanitized URL and selected destination 
  const initial=b.window.dataLayer[0];assert.equal(initial.page_location,'https://www.dyaneparis.com/panier');
  assert.equal(initial.destinations.analytics,true);assert.equal(initial.destinations.marketing,false);
  assert.equal(JSON.stringify(initial).includes('private@example.test'),false);assert.equal(JSON.stringify(initial).includes('secret'),false);
- assert.equal(b.window.dataLayer[1].event,'gtm.js');
+ const defaults=b.window.dataLayer[1];assert.equal(defaults[0],'set');
+ assert.equal(defaults[1].send_page_view,false);assert.equal(defaults[1].allow_google_signals,false);
+ assert.equal(defaults[1].allow_ad_personalization_signals,false);assert.equal(defaults[1].cookie_update,false);
+ assert.equal(b.window.dataLayer[2].event,'gtm.js');
+})
+test('Meta bootstrap exposes the canonical _fbq alias and queues each event once before the SDK arrives',()=>{
+ const scripts=[];const ctx={dyaneTrackingPermission:()=>true,document:{createElement:()=>({}),head:{appendChild:s=>scripts.push(s)}}};ctx.window=ctx;
+ const values={Event:'page_view','DYANE - Meta ID':'123','DYANE - Ecommerce':{},'DYANE - Event ID':'fixture'};
+ const source=fs.readFileSync('config/analytics/meta-pixel.html','utf8').replace(/<\/?script>/g,'').replace(/\{\{([^}]+)\}\}/g,(_,n)=>JSON.stringify(values[n]));
+ const context=vm.createContext(ctx);vm.runInContext(source,context);vm.runInContext(source,context);
+ assert.equal(ctx.fbq,ctx._fbq);assert.equal(ctx.fbq.version,'2.0');assert.equal(scripts.length,1);
+ assert.equal(ctx.fbq.queue.some(args=>args[0]==='consent'&&args[1]==='revoke'),false,'Only load after consent; do not lock the SDK queue before its grant command');
+ assert.equal(ctx.fbq.queue.filter(args=>args[0]==='init').length,1);
+ assert.equal(ctx.fbq.queue.filter(args=>args[0]==='trackSingle').length,2);
 })

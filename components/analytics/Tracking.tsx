@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import ConsentDialog from './ConsentDialog'
+import TestNetworkDiagnostics from './TestNetworkDiagnostics'
 import { CONSENT_KEY, consentRecord, denied, parseConsent, type Choices, type Consent } from '@/lib/analytics/consent'
 import { applyTrackingConsent, initializeTracking, INTERNAL_KEY, trackCommerce, trackPage, trackPurchase } from '@/lib/analytics/client'
 import type { TrackingConfig } from '@/lib/analytics/config'
@@ -73,6 +74,7 @@ export default function Tracking({ config, locale }: { config: TrackingConfig; l
   const visible = adult && ((!saved && !dismissed) || open)
   function dismiss() { setDismissed(true); setOpen(false); setCustomize(false) }
   return <>
+    {config.environment === 'test' && <TestNetworkDiagnostics />}
     {adult && <button className={s.opener} type="button" ref={opener} onClick={() => {
       setDraft(saved || denied); setOpen(true); setCustomize(true)
     }}>{t('Cookies', 'Cookie settings')}</button>}

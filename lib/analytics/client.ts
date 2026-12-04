@@ -80,6 +80,8 @@ function saveAttribution() {
 }
 function push(event: TrackingEvent, targets = destinations()) {
   if (!ready || !trackingAllowed() || !Object.values(targets).some(Boolean)) return false
+  if (config?.environment === 'test') console.info('DYANE TEST EVENT', JSON.stringify({ event: event.event,
+    event_id: event.event_id, page_path: new URL(location.href).pathname, destinations: targets }))
   window.dataLayer ??= []
   window.dataLayer.push({ ecommerce: null })
   window.dataLayer.push({ ...event, ...safePage(location.href), page_referrer: document.referrer ? safeReferrer(document.referrer) : '',
@@ -187,6 +189,13 @@ export function applyTrackingConsent(next: Consent | null) {
     window.dataLayer.push({ tracking_config: { ga4_id: config?.ga4Id, meta_pixel_id: config?.metaPixelId, clarity_id: config?.clarityId },
       ...safePage(location.href), page_referrer: document.referrer ? safeReferrer(document.referrer) : '',
       destinations: destinations(), campaign: campaignContext(), tracking_environment: config.environment })
+    // Also cover a GA4 destination loaded implicitly by the native event template.
+    // Use real booleans before any Google configuration runs, not string values.
+    const googleDefaults = { send_page_view: false, allow_google_signals: false,
+      allow_ad_personalization_signals: false, cookie_update: false }
+    ;(function (..._args: unknown[]) {
+      window.dataLayer?.push(arguments as unknown as Record<string, unknown>)
+    })('set', googleDefaults)
     window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
     const script = document.createElement('script')
     script.id = 'dyane-gtm'; script.async = true

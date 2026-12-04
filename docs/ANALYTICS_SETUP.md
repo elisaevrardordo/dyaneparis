@@ -8,9 +8,11 @@ Préparation du 3 décembre 2026, complétée le 4 décembre. Aucun changement d
 
 Les variables `DYANE_ANALYTICS_TEST_GA4_ID=G-WGHJ08CVV8`, `DYANE_ANALYTICS_TEST_META_PIXEL_ID=1189543233539533` et `DYANE_ANALYTICS_TEST_CLARITY_ID=znpbb1q1co` ont été enregistrées dans Netlify par l'interface, uniquement dans le contexte Deploy Previews. `DYANE_ANALYTICS_ENV=test` dans ce contexte ; production, branches et développement restent désactivés. Les identifiants officiels sont inchangés.
 
-Le brouillon importé dans GTM a été corrigé pour initialiser la balise Google avant les événements. La version **2**, « DYANE TEST — recette consentement et e-commerce 2026-12-04 », est enregistrée **sans publication Live**. Le conteneur Live reste la version 1 vide.
+Le brouillon importé dans GTM a été corrigé pour initialiser la balise Google avant les événements. La version initiale **2**, « DYANE TEST — recette consentement et e-commerce 2026-12-04 », est enregistrée **sans publication Live**. Le conteneur Live reste la version 1 vide.
 
-Le snippet de l'environnement GTM existant **Latest** peut être activé exclusivement en TEST par `DYANE_ANALYTICS_TEST_GTM_AUTH` et `DYANE_ANALYTICS_TEST_GTM_PREVIEW=env-2`, saisis dans les variables du Deploy Preview. Le code ignore ces paramètres en production, refuse `env-1` et refuse le mode TEST avec `CONTEXT=production`. Le code d'autorisation du snippet est destiné au navigateur ; ce n'est pas une clé d'API serveur. Ne jamais copier un secret Stripe dans ces champs. Latest suit la dernière version enregistrée : vérifier toute nouvelle version avant de l'utiliser pour la recette.
+Le snippet de l'environnement GTM existant **Latest** peut être activé exclusivement en TEST par `DYANE_ANALYTICS_TEST_GTM_AUTH` et `DYANE_ANALYTICS_TEST_GTM_PREVIEW`, saisis dans les variables du Deploy Preview. Le code ignore ces paramètres en production, refuse `env-1` et refuse le mode TEST avec `CONTEXT=production`. Le code d'autorisation du snippet est destiné au navigateur ; ce n'est pas une clé d'API serveur. Ne jamais copier un secret Stripe dans ces champs. Latest suit la dernière version enregistrée : vérifier toute nouvelle version avant de l'utiliser pour la recette.
+
+Le bootstrap Meta et son démarrage consenti ont ensuite été corrigés dans la versions **3 et 4**, toujours sans publication Live. Les valeurs booléennes de confidentialité sont aussi mises en file avant le chargement GTM pour neutraliser les configurations Google implicites. Les diagnostics réseau TEST écrivent uniquement dans la console du navigateur une liste de champs autorisés ; aucun payload, identifiant visiteur, URL complète ou référent n’est copié.
 
 Les résultats de réception réelle et les limites encore ouvertes sont consignés dans le rapport de recette ; l'enregistrement de variables ou d'une version GTM ne constitue pas une preuve de réception par un prestataire.
 Base : commit de production `148f8d631a5c4943f8089c3fd6ca7cd78a4f4586`, récupéré dans une branche isolée `codex/analytics-consent-20261203`. Le dossier de travail habituel, qui comporte d’autres modifications, n’a pas été modifié.
@@ -184,3 +186,9 @@ Après recette et uniquement sur validation : appliquer la migration, préparer 
 - [Meta : responsabilités relatives aux données](https://www.facebook.com/business/data-privacy/compliance)
 - [Légifrance : L3323-2](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000034110404/)
 - [Légifrance : L3323-4](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000049070860/)
+
+### Preuves de recette intermédiaires
+
+Le 4 décembre, le navigateur local a observé des requêtes vers GA4 TEST (`page_view`, `view_item`, `add_to_cart`) et Meta TEST (`PageView`, `ViewContent`), ainsi que des réponses HTTP 204 du collecteur Clarity TEST. Le rapport Temps réel de la propriété GA4 TEST affiche effectivement les pages et consultations produit. Les statuts non exposés par Resource Timing ne sont pas assimilés à des réponses HTTP réussies. Les vérifications positives de paiement/achat, de traitement Meta et des transitions SPA restent à terminer. Le registre de déduplication et les contrôles de paiement sont couverts par la suite automatisée ; cela ne remplace pas un paiement Stripe TEST réellement confirmé.
+
+Les **112 tests** de la suite et TypeScript passent après les correctifs. Le build Netlify du commit 23616e8 a compilé correctement puis échoué sur un faux positif de secrets scanning : un libellé public d’environnement GTM marquait la documentation et les fixtures. Les exemples sont remplacés sans désactivation du scanner ni exclusion de clés.
