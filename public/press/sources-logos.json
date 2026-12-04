@@ -23,5 +23,20 @@
     "file": "mixologie.png",
     "url": "https://www.mixologie.fr/images/logo-mixologie.png",
     "sha256": "b1abc243fe002f6b6142dc7bb1eeb100a01e94b17564819f4147ac2027efeb16"
+  },
+  {
+    "file": "gaultmillau.svg",
+    "url": "https://fr.gaultmillau.com/logos/logo-01-nb.svg",
+    "sha256": "d1c094d593d770565e571b92d335e76ecde047a7ebc5b2f9a39e069cdc1d0a9f"
+  },
+  {
+    "file": "ieseg.svg",
+    "url": "https://www.ieseg.fr/wp-content/themes/ieseg-2020/dps-2020/img/logos/logo_ieseg_biseaute.svg",
+    "sha256": "d397c8d418b8d880bdc1bc25eea068d5f41c137e27dfff587eff9810e6b48351"
+  },
+  {
+    "file": "ecoreseau.webp",
+    "url": "https://www.lmedia.fr/wp-content/uploads/2023/12/ecoreseau-business-logo-500x300-1.webp",
+    "sha256": "3eb829d53f74eaf9d2d8de789b88f77ffcc65233e0dd6c9275e0988f52728801"
   }
 ]

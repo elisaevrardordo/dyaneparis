@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
-import FooterInformation from '@/components/layout/FooterInformation'
+import { cartFontVariables } from '@/components/cart/fonts'
 import { localizedPath } from '@/i18n/paths'
 import { breadcrumbJsonLd, localizedAlternates, localizedUrl, ORGANIZATION_ID, serializeJsonLd, WEBSITE_ID } from '@/lib/seo'
 import styles from './Press.module.css'
@@ -11,6 +11,7 @@ const gaultMillauSlug = 'ces-spiritueux-sont-servis-dans-des-uvres-d-art-a-conse
 const mediaLogos: Record<string, string> = {
   'Tableware International': 'tableware.jpg', 'All Spirits & More': 'all-spirits.webp',
   'Les Chroniques du Luxe': 'chroniques.png', OniriQ: 'oniriq.png', 'Mixologie.fr': 'mixologie.png',
+  'Gault&Millau': 'gaultmillau.svg', IÉSEG: 'ieseg.svg', 'ÉcoRéseau Business': 'ecoreseau.webp',
 }
 type Language = 'fr' | 'en'
 type Localized = Record<Language, string>
@@ -163,60 +164,77 @@ const copy = {
   fr: {
     title: 'Dyane Paris dans la presse',
     description: 'Les articles, portraits et sélections consacrés à Dyane Paris, de la porcelaine à la mixologie d’auteur.',
-    featured: 'À la une',
-    coverage: 'Parutions',
-    profiles: 'Portraits et fiches de la Maison',
-    gallery: 'Consulter la galerie officielle',
-    imageRequests: 'Pour une demande d’entretien, de visuel ou d’autorisation de reproduction, contactez la Conciergerie.',
+    eyebrow: 'Presse & médias', introduction: 'Les histoires de la Maison, les regards de la presse.',
+    resources: 'Pièces jointes', resourcesIntro: 'Dossiers de presse et photographies à télécharger pour découvrir et raconter la Maison Dyane Paris.',
+    coverage: 'Nos dernières parutions', coverageIntro: 'Articles, rencontres et sélections au fil des médias.',
+    profile: 'Portrait de la Maison', read: 'Lire l’article', contact: 'Contact presse',
+    imageRequests: 'Pour un entretien, des visuels complémentaires ou une autorisation de reproduction, écrivez à notre service presse.',
+    credit: 'Crédit photographique : Dyane Paris. Les autorisations de reproduction sont à confirmer auprès du service presse.',
+    seoTitle: 'L’Art Liquide, du cocktail à la sculpture',
+    seoIntro: 'Maison française d’Art Liquide, Dyane Paris réunit la mixologie d’auteur et les métiers d’art. Ses cocktails prêts à servir prennent place dans des sculptures en porcelaine peintes à la main, imaginées pour être conservées après la dégustation.',
+    seoDetail: 'Cette revue de presse explore le savoir-faire de la Maison, ses collaborations artistiques et ses créations sur mesure pour les particuliers, l’hôtellerie et la gastronomie.',
+    creations: 'Cocktails en porcelaine', craftsmanship: 'Savoir-faire français', bespoke: 'Créations sur mesure', gallery: 'Consulter la galerie officielle',
   },
   en: {
     title: 'Dyane Paris in the press',
     description: 'Articles, profiles and selections featuring Dyane Paris, from porcelain sculpture to signature mixology.',
-    featured: 'Featured coverage',
-    coverage: 'Press coverage',
-    profiles: 'House profiles and interviews',
-    gallery: 'View the official gallery',
-    imageRequests: 'For interviews, images or permission to reproduce a photograph, contact the Concierge.',
+    eyebrow: 'Press & media', introduction: 'Stories from the House, perspectives from the press.',
+    resources: 'Attachments', resourcesIntro: 'Download our press kits and photographs to discover and tell the story of Dyane Paris.',
+    coverage: 'Our latest press coverage', coverageIntro: 'Articles, interviews and editorial selections.',
+    profile: 'House profile', read: 'Read the article', contact: 'Press contact',
+    imageRequests: 'For an interview, additional photographs or reproduction permissions, please contact our press team.',
+    credit: 'Photo credit: Dyane Paris. Please confirm reproduction permissions with the press team.',
+    seoTitle: 'Liquid Art, from cocktail to sculpture',
+    seoIntro: 'A French House of Liquid Art, Dyane Paris brings together signature mixology and artistic craftsmanship. Its ready-to-serve cocktails are presented in hand-painted porcelain sculptures, designed to be kept after tasting.',
+    seoDetail: 'This press collection explores the House’s craftsmanship, artistic collaborations and bespoke creations for private clients, hospitality and gastronomy.',
+    creations: 'Cocktails in porcelain', craftsmanship: 'French craftsmanship', bespoke: 'Bespoke creations', gallery: 'View the official gallery',
   },
 } as const
 
 const localize = (value: string | Localized, language: Language) => typeof value === 'string' ? value : value[language]
+const latestEntries = [...featured, ...coverage].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
+const allEntries = [...latestEntries, ...profiles]
+const publications = Array.from(new Set(allEntries.map(entry => entry.media))).map(media => ({
+  media, entries: allEntries.filter(entry => entry.media === media),
+}))
 
-function PressSection({ id, heading, entries, language }: {
-  id: string
-  heading: string
-  entries: PressEntry[]
-  language: Language
-}) {
+function Arrow({ download = false }: { download?: boolean }) {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+    {download ? <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /> : <path d="M5 19 19 5M5 5h14v14" />}
+  </svg>
+}
+
+function Publications({ language }: { language: Language }) {
+  const text = copy[language]
   const dateFormatter = new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'fr-FR', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
   })
-  return (
-    <section className={styles.section} aria-labelledby={id}>
-      <h2 id={id} className={styles.sectionTitle}>{heading}</h2>
-      <ul className={styles.entries}>
-        {entries.map((entry) => {
+  return <section className={styles.publications} aria-labelledby="press-publications">
+    <header className={styles.columnHeading}>
+      <h2 id="press-publications">{text.coverage}</h2><p>{text.coverageIntro}</p>
+    </header>
+    <ul className={styles.mediaList}>
+      {publications.map(({ media, entries }) => <li key={media} className={styles.mediaGroup}>
+        <div className={styles.mediaBrand}>
+          {mediaLogos[media]
+            ? <Image className={styles.logo} src={'/press/logos/' + mediaLogos[media]} alt={media} width={160} height={64} sizes="132px" />
+            : <span className={styles.wordmark}>{media}</span>}
+        </div>
+        <ul className={styles.entries}>{entries.map(entry => {
           const href = localize(entry.url, language)
           const articleLanguage = entry.articleLanguage ?? language
-          return (
-            <li key={href} className={styles.entry}>
-              {mediaLogos[entry.media] && <Image className={styles.logo} src={`/press/logos/${mediaLogos[entry.media]}`} alt="" width={160} height={56} />}
-              <p className={styles.byline}>
-                <strong>{entry.media}</strong>
-                {entry.date ? <> · <time dateTime={entry.date}>{dateFormatter.format(new Date(entry.date))}</time></> : null}
-              </p>
-              <h3 className={styles.headline}>
-                <a href={href} hrefLang={articleLanguage} lang={articleLanguage}>
-                  {localize(entry.title, language)}
-                </a>
-              </h3>
-              <p>{entry.summary[language]}</p>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
-  )
+          return <li key={href} className={styles.entry}>
+            <p className={styles.byline}>{entry.date ? <time dateTime={entry.date}>{dateFormatter.format(new Date(entry.date))}</time> : text.profile}</p>
+            <h3 className={styles.headline}><a href={href} hrefLang={articleLanguage} lang={articleLanguage} target="_blank" rel="noopener noreferrer">{localize(entry.title, language)}</a></h3>
+            <p className={styles.summary}>{entry.summary[language]}</p>
+            <a className={styles.articleLink} href={href} hrefLang={articleLanguage} target="_blank" rel="noopener noreferrer" aria-label={[text.read, media, localize(entry.title, language)].join(' — ')}>
+              {text.read}<Arrow />
+            </a>
+          </li>
+        })}</ul>
+      </li>)}
+    </ul>
+  </section>
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -254,7 +272,7 @@ export default async function PressPage({ params }: { params: Promise<{ locale: 
         about: { '@id': ORGANIZATION_ID },
         mainEntity: {
           '@type': 'ItemList',
-          itemListElement: [...featured, ...coverage, ...profiles].map((entry, index) => ({
+          itemListElement: publications.flatMap(publication => publication.entries).map((entry, index) => ({
             '@type': 'ListItem',
             position: index + 1,
             name: localize(entry.title, language),
@@ -269,25 +287,59 @@ export default async function PressPage({ params }: { params: Promise<{ locale: 
     ],
   }
   return (
-    <FooterInformation locale={locale} title={text.title}>
+    <main className={[styles.page, cartFontVariables].join(' ')}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-      <div className={styles.press}>
-        <section className={styles.resources} aria-labelledby="press-resources">
-          <h2 id="press-resources" className={styles.sectionTitle}>{language === 'en' ? 'Press resources' : 'Espace presse'}</h2>
-          <p>{language === 'en' ? 'The House’s press kit, original photographs and interview requests.' : 'Le dossier de la Maison, ses photographies originales et les demandes d’entretien.'}</p>
-          <nav aria-label={language === 'en' ? 'Press downloads' : 'Téléchargements presse'}>
-            <a href={`/press/dyane-press-kit-${language}-sept2026.pdf`}>{language === 'en' ? 'Press kit · September 2026 · PDF' : 'Dossier de presse · septembre 2026 · PDF'}</a>
-            <a href="/press/dyane-visuels-presse-hd.zip" download>{language === 'en' ? 'Original HD photographs · ZIP' : 'Visuels originaux HD · ZIP'}</a>
-            <a href="mailto:press@dyaneparis.com">{language === 'en' ? 'Press contact' : 'Contact presse'} · press@dyaneparis.com</a>
+      <header className={styles.hero}>
+        <p className={styles.eyebrow}>{text.eyebrow}</p>
+        <h1>{text.title}</h1>
+        <p className={styles.introduction}>{text.introduction}</p>
+      </header>
+      <div className={styles.editorial}>
+        <div className={styles.columns}>
+          <section className={styles.resources} aria-labelledby="press-resources">
+            <header className={styles.columnHeading}>
+              <h2 id="press-resources">{text.resources}</h2><p>{text.resourcesIntro}</p>
+            </header>
+            <ul className={styles.downloads}>
+              {([language, language === 'fr' ? 'en' : 'fr'] as Language[]).map(documentLanguage => <li key={documentLanguage}>
+                <a className={styles.download} href={'/press/dyane-press-kit-' + documentLanguage + '-sept2026.pdf'} download>
+                  <span>
+                    <span className={styles.fileMeta}>{language === 'en' ? 'September 2026' : 'Septembre 2026'} · PDF · {documentLanguage.toUpperCase()}</span>
+                    <span className={styles.fileTitle}>{language === 'en' ? 'The House of Dyane Paris' : 'La Maison Dyane Paris'}</span>
+                    <span className={styles.fileDescription}>{language === 'en' ? 'Press kit' : 'Dossier de presse'} — {documentLanguage === 'fr' ? (language === 'fr' ? 'version française' : 'French edition') : (language === 'fr' ? 'version anglaise' : 'English edition')}</span>
+                  </span>
+                  <span className={styles.fileIcon}><Arrow download /></span>
+                </a>
+              </li>)}
+              <li><a className={styles.download} href="/press/dyane-visuels-presse-hd.zip" download>
+                <span>
+                  <span className={styles.fileMeta}>HD · ZIP</span>
+                  <span className={styles.fileTitle}>{language === 'en' ? 'The House in pictures' : 'La Maison en images'}</span>
+                  <span className={styles.fileDescription}>{language === 'en' ? 'Original press photographs' : 'Photographies originales pour la presse'}</span>
+                </span>
+                <span className={styles.fileIcon}><Arrow download /></span>
+              </a></li>
+            </ul>
+            <p className={styles.credit}>{text.credit}</p>
+            <Link className={styles.galleryLink} href={localizedPath(locale, '/galerie')}>{text.gallery}<Arrow /></Link>
+            <div className={styles.contact}>
+              <h3>{text.contact}</h3><p>{text.imageRequests}</p>
+              <a href="mailto:press@dyaneparis.com">press@dyaneparis.com</a>
+            </div>
+          </section>
+          <Publications language={language} />
+        </div>
+        <section className={styles.discover} aria-labelledby="press-discover">
+          <p className={styles.eyebrow}>Dyane Paris</p>
+          <h2 id="press-discover">{text.seoTitle}</h2>
+          <p>{text.seoIntro}</p><p>{text.seoDetail}</p>
+          <nav aria-label={language === 'en' ? 'Discover the House' : 'Découvrir la Maison'}>
+            <Link href={localizedPath(locale, '/oeuvres')}>{text.creations}</Link>
+            <Link href={localizedPath(locale, '/fabrication')}>{text.craftsmanship}</Link>
+            <Link href={localizedPath(locale, '/experiences')}>{text.bespoke}</Link>
           </nav>
-          <p>{language === 'en' ? 'Photo credit: Dyane Paris. Contact the press team for reproduction permissions and further images.' : 'Crédit photographique : Dyane Paris. Pour les autorisations de reproduction et d’autres visuels, contactez le service presse.'}</p>
         </section>
-        <PressSection id="press-featured" heading={text.featured} entries={featured} language={language} />
-        <PressSection id="press-coverage" heading={text.coverage} entries={coverage} language={language} />
-        <PressSection id="press-profiles" heading={text.profiles} entries={profiles} language={language} />
-        <p><Link href={localizedPath(locale, '/galerie')}>{text.gallery}</Link></p>
-        <p>{text.imageRequests}</p>
       </div>
-    </FooterInformation>
+    </main>
   )
 }
