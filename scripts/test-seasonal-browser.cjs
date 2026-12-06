@@ -13,14 +13,15 @@ const personalised = { ...stock, personalization: { initials: 'ABC', finish: 'go
 let browser
 async function contextFor(viewport, items = []) {
   const context = await browser.newContext({ viewport, timezoneId: 'Europe/Paris' })
-  await context.addInitScript(items => {
+  await context.addInitScript(({ items, origin }) => {
+    if (location.origin !== origin) return
     sessionStorage.setItem('age-confirmed', 'true')
     localStorage.setItem('dyane-consent-v1', JSON.stringify({ version: 1, analytics: false, marketing: false, experience: false, updatedAt: Date.parse('2026-12-01T00:00:00+01:00'), expiresAt: Date.parse('2027-03-01T00:00:00+01:00') }))
     if (!sessionStorage.getItem('seasonal-test-cart-seeded')) {
       localStorage.setItem('dyane-cart-v1', JSON.stringify(items))
       sessionStorage.setItem('seasonal-test-cart-seeded', 'true')
     }
-  }, items)
+  }, { items, origin })
   await context.route('**/*', async route => {
     const url = new URL(route.request().url())
     if (/google-analytics|googletagmanager|facebook\.com|facebook\.net|clarity\.ms|bing\.com/.test(url.hostname)) {
@@ -37,9 +38,8 @@ async function contextFor(viewport, items = []) {
     }
     return route.continue()
   })
+  context.on('page', page => { page.setDefaultTimeout(15000); page.on('pageerror', e => errors.push(e.message)) })
   const page = await context.newPage()
-  page.setDefaultTimeout(15000)
-  page.on('pageerror', e => errors.push(e.message))
   return { context, page }
 }
 async function visit(page, route) {
@@ -89,15 +89,22 @@ async function check(name, run) {
       })
       for (const width of [320, 390, 1440]) {
         await check(locale + ': home, Christmas, product and menu layout at ' + width + 'px', async () => {
-          const { context, page } = await contextFor({ width, height: width > 1000 ? 1000 : 844 })
+          const { context, page: initialPage } = await contextFor({ width, height: width > 1000 ? 1000 : 844 })
+          let page = initialPage
           try {
-            await page.clock.setFixedTime(new Date('2026-12-10T12:00:00+01:00'))
             for (const [name, route] of [['home', '/'], ['christmas', '/cadeaux-noel-cocktails-luxe'], ['product', '/sculptures/dyane-no1-pornstar-martini-150cl']]) {
+              if (name !== 'home') { await page.close(); page = await context.newPage() }
+              await page.clock.setFixedTime(new Date('2026-12-10T12:00:00+01:00'))
               await visit(page, prefix + (route === '/' && prefix ? '' : route))
               await page.locator('[data-seasonal-banner]').waitFor({ state: 'visible' })
               if (name !== 'home') await page.locator('[data-seasonal-notice]').waitFor({ state: 'visible' })
               await noOverflow(page)
               if (width !== 320) await screenshot(page, 'seasonal-' + locale + '-' + width + '-' + name)
+              if (name === 'home') {
+                await page.locator('[data-seasonal-banner] a').click()
+                await page.waitForURL('**/cadeaux-noel-cocktails-luxe', { waitUntil: 'commit' })
+                await page.locator('[data-seasonal-notice]').waitFor({ state: 'visible' })
+              }
             }
             if (width === 390) {
               await page.getByRole('button', { name: /^(Menu|Open menu|Ouvrir le menu)$/i }).click()
@@ -121,6 +128,12 @@ async function check(name, run) {
           assert.equal(await page.locator('[data-seasonal-banner]').count(), 0)
           assert.equal(await page.locator('[data-seasonal-notice]').count(), 0)
           assert.match(await page.locator('main').innerText(), /janvier 2027|January 2027/i)
+          await visit(page, prefix + '/personnalisables/dyane-sculpture-25cl')
+          assert.equal(await page.locator('[data-seasonal-banner]').count(), 0)
+          assert.match(await page.locator('main').innerText(), /janvier 2027|January 2027/i)
+          await visit(page, prefix + '/personnalisables/dyane-sculpture-150cl')
+          assert.equal(await page.locator('[data-seasonal-banner]').count(), 0)
+          assert.match(await page.locator('main').innerText(), /5 jours ouvrés|5 business days/i)
         } finally { await context.close() }
       })
       for (const [name, items, eligible] of [['stock', [stock], true], ['preorder', [preorder], false], ['personalised', [personalised], false], ['mixed', [stock, preorder], true]]) {

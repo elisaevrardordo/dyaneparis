@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, type ReactNode } from 'react'
 import { christmas2026, isChristmasCampaignActive } from '@/config/seasonal'
 import { localizedPath } from '@/i18n/paths'
@@ -27,7 +26,7 @@ export default function SeasonalFrame({ locale, route, children }: { locale: 'fr
     return () => { clearTimeout(timer); window.removeEventListener('pageshow', refresh); document.removeEventListener('visibilitychange', refresh) }
   }, [])
   return <div className={`${s.frame} ${cartFontVariables}`} data-seasonal-excluded={excluded || undefined}>
-    {!excluded && <aside className={s.banner} data-seasonal-banner aria-label={locale === 'fr' ? 'Information Noël' : 'Christmas information'}><Link href={localizedPath(locale, christmas2026.href)}>{christmas2026[locale].banner}</Link></aside>}
+    {!excluded && <aside className={s.banner} data-seasonal-banner aria-label={locale === 'fr' ? 'Information Noël' : 'Christmas information'}><a href={localizedPath(locale, christmas2026.href)}>{christmas2026[locale].banner}</a></aside>}
     {children}
   </div>
 }
