@@ -3,7 +3,8 @@ import EditorialImage from '@/components/editorial/EditorialImage'
 import { cartProducts } from '@/components/cart/catalog'
 import { cartFontVariables } from '@/components/cart/fonts'
 import { formatPrice } from '@/lib/formatPrice'
-import { shippingDescription } from '@/lib/shipping'
+import { shippingDescription, shippingDeliveryDescription } from '@/lib/shipping'
+import SeasonalNotice from '@/components/seasonal/SeasonalNotice'
 import { localizedPath } from '@/i18n/paths'
 import { preorderTerms } from '@/lib/orders/fulfillment'
 import s from './ChristmasLanding.module.css'
@@ -23,9 +24,9 @@ export default function ChristmasLanding({ locale }: { locale: 'fr' | 'en' }) {
         <p>{t('Maison d’Art Liquide : un cocktail prêt à servir dans une sculpture en porcelaine peinte à la main.', 'Maison of Liquid Art: a ready-to-serve cocktail in a hand-painted porcelain sculpture.')}</p>
         <p>{t('No.1 · Pornstar Martini / No.2 · Basil Smash', 'No.1 · Pornstar Martini / No.2 · Basil Smash')}</p>
         <p className={s.price}>{en ? '1.5 L' : '1,5 L'} · {price}</p>
-        <p className={s.offer}>{shippingDescription(locale, 'FR')}</p>
+        <p className={s.offer}>{shippingDeliveryDescription(locale, false)} {shippingDescription(locale, 'FR')}</p>
         <a href="#noel-creations" className={s.primary}>{t('Choisir ma création', 'Choose my creation')}</a>
-        <p className={s.note}>{t('Disponibilité et délai à confirmer auprès de la Conciergerie avant commande.', 'Confirm availability and delivery timing with the Concierge before ordering.')}</p>
+        <SeasonalNotice locale={locale} />
       </div>
     </section>
 
@@ -40,7 +41,7 @@ export default function ChristmasLanding({ locale }: { locale: 'fr' | 'en' }) {
           <p>{no2 ? 'Basil Smash' : t('Inspiré du Pornstar Martini · 24 % vol.', 'Inspired by the Pornstar Martini · 24% vol.')}</p>
           <p className={s.productPrice}>{en ? '1.5 L' : '1,5 L'} · {price}</p>
           <p>{no2 ? t('Gin, basilic et yuzu, liqueur de sureau sauvage, sour maison.', 'Gin, basil and yuzu, wild elderflower liqueur, house-made sour.') : t('Vodka artisanale française, vanille, fruit de la passion, framboise et citron.', 'French craft vodka, vanilla, passion fruit, raspberry and lemon.')}</p>
-          <p className={s.note}>{t('Disponibilité à confirmer auprès de la Conciergerie.', 'Contact the Concierge to confirm availability.')}</p>
+          <p className={s.note}>{shippingDeliveryDescription(locale, false)} {t('Disponibilité vérifiée sur la fiche produit.', 'Availability checked on the product page.')}</p>
           <Link href={path(product.href)} className={s.primary}>{t(`Choisir ${product.name}`, `Choose ${product.name}`)}</Link>
         </article>
       })}</div>
@@ -56,7 +57,7 @@ export default function ChristmasLanding({ locale }: { locale: 'fr' | 'en' }) {
       <div className={s.practical}>
         <div><h3>{t('Personnalisation offerte', 'Personalisation included')}</h3><p>{t('Jusqu’à trois initiales. Sélectionnez « Personnaliser » sur la fiche de votre création ; les finitions proposées y sont présentées.', 'Up to three initials. Choose “Personalise” on your creation’s page to see the available finishes.')}</p></div>
         <div><h3>{t('Livraison en France et à Monaco', 'Delivery in France and Monaco')}</h3><p>{`${shippingDescription(locale, 'FR')} ${shippingDescription(locale, 'MC')}`}</p></div>
-        <div><h3>{t('La présentation de votre sculpture', 'Your sculpture’s presentation')}</h3><p>{t('La présentation et le contenu de l’écrin sont à confirmer avec la Conciergerie avant commande.', 'Confirm the presentation and contents of the box with the Concierge before ordering.')}</p></div>
+        <div><h3>{t('Votre message cadeau offert', 'Your complimentary gift message')}</h3><p>{t('Ajoutez un message personnel dans le panier, si vous le souhaitez. La personnalisation et le message cadeau restent facultatifs.', 'Add a personal message in your bag if you wish. Initials personalisation and the gift message are optional.')}</p></div>
         <div><h3>{t('Un paiement sans création de compte', 'Checkout without creating an account')}</h3><p>{t('Choisissez votre création, ajoutez vos initiales si vous le souhaitez, puis rejoignez le panier. Les moyens de paiement compatibles sont présentés par Stripe au paiement.', 'Choose your creation, add initials if desired, then continue to your bag. Compatible payment methods are presented by Stripe at checkout.')}</p></div>
       </div>
       <p>{t('Pour une remise avant Noël, faites confirmer la date possible par la Conciergerie avant de commander.', 'For delivery before Christmas, confirm the possible delivery date with the Concierge before ordering.')}</p>

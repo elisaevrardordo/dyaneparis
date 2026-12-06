@@ -1,4 +1,6 @@
 'use client'
+import SeasonalNotice from '@/components/seasonal/SeasonalNotice'
+import { shippingDescription } from '@/lib/shipping'
 import { trackCommerce } from '@/lib/analytics/client'
 import { formatPrice } from '@/lib/formatPrice'
 import Image from 'next/image'
@@ -103,6 +105,8 @@ export default function CartProvider({ children }: { children: ReactNode }) {
           <p>{product.format} · {formatPrice(product.amount, locale)}</p>
           {added.composition && <p>{TEO_COMPOSITIONS[added.composition]}</p>}
         </div>
+        <p className={s.addedNote}>{shippingDescription(locale, 'FR')} {shippingDescription(locale, 'MC')}</p>
+        <SeasonalNotice locale={locale} eligible={fulfillmentForSku(added.sku) === 'stock' && !added.personalization} />
         <Link className={s.primary} href={localizedPath(locale, '/panier')} onClick={() => setAdded(null)}>
           {en ? 'View my bag' : 'Voir mon panier'}
         </Link>

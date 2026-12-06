@@ -5,6 +5,7 @@ import Link from 'next/link'
 import EditorialImage from '@/components/editorial/EditorialImage'
 import { featuredPrice, type FeaturedWork } from '@/content/storefront'
 import { localizedPath } from '@/i18n/paths'
+import { fulfillmentForSku } from '@/lib/orders/fulfillment'
 import s from './Storefront.module.css'
 
 const cocktailNames = { no1: 'Pornstar Martini', no2: 'Basil Smash' }
@@ -17,6 +18,7 @@ export default function LuxuryProductCard({ work, locale }: { work: FeaturedWork
   const price = amount === null ? (en ? 'On request' : 'Sur demande') : formatPrice(amount, locale)
   const productLabel = `${work.title} - ${work.subtitle}`
   const cocktail = work.collection ? cocktailNames[work.collection] : undefined
+  const preorder = Boolean(work.sku && fulfillmentForSku(work.sku) === 'preorder')
   const change = (step: number) => setIndex(previous => (previous + step + work.images.length) % work.images.length)
 
   return <article className={s.card} data-product-card={work.id}>
@@ -27,7 +29,7 @@ export default function LuxuryProductCard({ work, locale }: { work: FeaturedWork
         {cocktail && <span className={s.cardCocktail}>{cocktail}</span>}
       </span>
       <span className={s.cardInfo} data-tone={activePhoto?.infoTone}>
-        <span>{work.title}</span>
+        <span className={s.cardName}>{work.title}{work.format && <span className={s.cardFormat}>{work.format}</span>}{preorder && <span className={s.cardAvailability}>{en ? 'Preorder · January 2027' : 'Précommande · janvier 2027'}</span>}</span>
         <span className={s.cardPrice}>{price}</span>
       </span>
     </Link>

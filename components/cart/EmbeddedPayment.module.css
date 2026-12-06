@@ -87,3 +87,23 @@
   .header h2 { font-size: 28px; }
   .content { padding: 20px 20px max(24px, env(safe-area-inset-bottom)); }
 }
+
+/* The order remains visible beside the payment steps on desktop. */
+.overlay{background:#fff}
+.panel{width:100%;height:100dvh;max-height:100dvh;overflow:auto}
+.header{padding:20px clamp(24px,4vw,72px);z-index:3}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);align-items:start}
+.content{padding:36px clamp(24px,6vw,120px) 64px;min-width:0}
+.sidebar{padding:0 32px;border-left:1px solid #e6e6e6;align-self:stretch;font-size:14px}
+.sidebar section{padding:28px 0;border-bottom:1px solid #e6e6e6}
+.sidebar h3{margin:0 0 20px;font:400 25px/1.3 var(--font-cart-serif),serif}
+.sidebar p{font-size:13px;color:#555;line-height:1.6;margin:6px 0}
+.sidebar details{border:1px solid #e6e6e6;padding:16px;margin-top:-1px}
+.sidebar summary{cursor:pointer;min-height:28px;font-size:13px}
+.sidebar details a{color:inherit;display:inline-block;margin-top:12px;font-size:13px}
+.selection{list-style:none;padding:0;margin:0;display:grid;gap:20px}
+.selection li{display:grid;grid-template-columns:90px 1fr;gap:18px;align-items:center}
+.selection strong{font-weight:400}.productImage{position:relative;height:118px;background:#fff}.productImage img{object-fit:contain}
+.giftMessage{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(min-width:901px){.content .orderSummary{display:none}}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.header{padding:18px 24px}.header h2{font-size:27px}.content{padding:24px}.sidebar{border-left:0;border-top:1px solid #e6e6e6;padding:0 24px}.sidebar h3{font-size:23px}}

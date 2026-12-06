@@ -1,3 +1,4 @@
+import { shippingDeliveryDescription, shippingDescription } from '@/lib/shipping'
 import { formatPrice } from '@/lib/formatPrice'
 import Link from 'next/link'
 import { finishLabel, personalizationNotice } from '@/lib/personalization/catalog'
@@ -20,7 +21,8 @@ export default function PersonalizableProduct({ product, locale, sandboxCartEnab
       <Link className={s.breadcrumb} href={path('/personnalisables')}>{en ? 'THE PERSONALISABLES' : 'LES PERSONNALISABLES'}</Link>
       <h1>{product.name.toUpperCase()}<span className="sr-only"> — {product.format}, {en ? 'personalised porcelain sculpture' : 'sculpture en porcelaine personnalisée'}</span></h1><p className={s.format}>{product.format}</p>
       <p className={s.price}>{product.amount === null ? (en ? 'On request' : 'Sur demande') : formatPrice(product.amount, locale)}</p>
-      {preorder && <p className={s.detailNotice}>{preorderTerms(locale, canPurchase)}</p>}
+      <p className={s.detailNotice}>{preorder ? preorderTerms(locale, canPurchase) : shippingDeliveryDescription(locale, false, true)}</p>
+      <p className={s.detailNotice}>{shippingDescription(locale, 'FR')} {shippingDescription(locale, 'MC')}</p>
       <p className={s.detailDescription}>{en ? 'The Dyane silhouette, with your signature. Choose up to three initials in the finish of your choice to make your porcelain sculpture a personal gift.' : 'La silhouette Dyane, votre signature. Jusqu’à trois initiales, dans la finition de votre choix, pour faire de votre sculpture en porcelaine une attention personnelle.'}</p>
       <PersonalizeButton sku={product.sku} locale={locale} showPreorderTerms={preorder} conciergeOnly={!canPurchase} />
       <p className={s.detailNotice}>{personalizationNotice(locale)}</p>

@@ -11,6 +11,7 @@ import { useCart } from '@/components/commerce/CartProvider'
 import { personalizableWorks, finishLabel, personalizationNotice, type PersonalizableWork } from '@/lib/personalization/catalog'
 import BespokeEnquiry from './BespokeEnquiry'
 import { localizedPath } from '@/i18n/paths'
+import { shippingDeliveryDescription } from '@/lib/shipping'
 import { preorderTerms } from '@/lib/orders/fulfillment'
 import s from './Personalization.module.css'
 
@@ -110,7 +111,7 @@ export default function PersonalizationDrawer({ product, locale, open, onClose, 
       </header>
       <form onSubmit={addToBag} className={s.drawerForm}>
         <SculpturePreview product={product} initials={initials} finish={finish} locale={locale} />
-        {showPreorderTerms && <p className={s.conditions}>{preorderTerms(locale, !conciergeOnly)}</p>}
+        <p className={s.conditions}>{showPreorderTerms ? preorderTerms(locale, !conciergeOnly) : shippingDeliveryDescription(locale, false, true)}</p>
         {added ? <div className={s.added}>
           <p role="status">{en ? 'Your personalised sculpture has been added to your bag.' : 'Votre sculpture personnalisée a été ajoutée au panier.'}</p>
           <p>{product.format} · {initials} · {finishLabel(finish, locale)}</p>

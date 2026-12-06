@@ -5,6 +5,9 @@ import { createPortal } from 'react-dom'
 import { cartFontVariables } from './fonts'
 import styles from './EmbeddedPayment.module.css'
 import AlcoholNotice from '@/components/legal/AlcoholNotice'
+import Image from 'next/image'
+import { cartProducts, cartSubtotal, type CartItem } from './catalog'
+import { shippingDescription } from '@/lib/shipping'
 
 type Address = { name: string; address: { country: string; line1: string; line2: string | null; city: string; postal_code: string; state: string } }
 type Amount = { amount: string; minorUnitsAmount: number }
@@ -36,7 +39,7 @@ type StripeConstructor = (key: string, options: { locale: 'fr' | 'en' }) => {
     }
   }): {
     createShippingAddressElement(options: { autocomplete: { mode: 'disabled' } }): AddressElement
-    createPaymentElement(): PaymentElement
+    createPaymentElement(options: { layout: { type: 'accordion'; defaultCollapsed: boolean; radios: 'always'; spacedAccordionItems: boolean; visibleAccordionItemsCount: number; paymentMethodLogoPosition: 'end' }; paymentMethodOrder: string[]; wallets: { applePay: 'auto'; googlePay: 'never' } }): PaymentElement
     loadActions(): Promise<{ type: 'success'; actions: Actions } | { type: 'error' }>
   }
 }
@@ -47,6 +50,9 @@ type Props = {
   attemptId: string
   returnPath: string
   fulfillmentNote?: string
+  items?: CartItem[]
+  giftMessage?: string
+  isGift?: boolean
   onClose(): void
 }
 
@@ -79,7 +85,7 @@ function loadStripe() {
   return stripeScript
 }
 
-export default function EmbeddedPayment({ locale, clientSecret, publishableKey, attemptId, returnPath, fulfillmentNote, onClose }: Props) {
+export default function EmbeddedPayment({ locale, clientSecret, publishableKey, attemptId, returnPath, fulfillmentNote, items = [], giftMessage = '', isGift = false, onClose }: Props) {
   const titleId = useId()
   const emailId = useId()
   const emailErrorId = emailId + '-error'
@@ -139,6 +145,8 @@ export default function EmbeddedPayment({ locale, clientSecret, publishableKey, 
             ],
             appearance: {
               variables: {
+                spacingUnit: '6px',
+                colorBackground: '#ffffff',
                 borderRadius: '0px',
                 colorPrimary: '#202020',
                 colorText: '#202020',
@@ -163,7 +171,11 @@ export default function EmbeddedPayment({ locale, clientSecret, publishableKey, 
         if (controller.signal.aborted || !addressMount.current) return
         if (loaded.type !== 'success') throw new Error('Stripe Checkout unavailable')
         address = checkout.createShippingAddressElement({ autocomplete: { mode: 'disabled' } })
-        payment = checkout.createPaymentElement()
+        payment = checkout.createPaymentElement({
+          layout: { type: 'accordion', defaultCollapsed: true, radios: 'always', spacedAccordionItems: false, visibleAccordionItemsCount: 0, paymentMethodLogoPosition: 'end' },
+          paymentMethodOrder: ['card', 'apple_pay', 'paypal'],
+          wallets: { applePay: 'auto', googlePay: 'never' },
+        })
         address.mount(addressMount.current)
         addressMounted.current = true
         sdk.current = { address, payment, actions: loaded.actions }
@@ -291,7 +303,7 @@ export default function EmbeddedPayment({ locale, clientSecret, publishableKey, 
       onClose()
     }
     if (event.key !== 'Tab') return
-    const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), summary, iframe'))
+    const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), summary, iframe'))
       .filter(control => control.getClientRects().length > 0)
     const first = controls[0], last = controls[controls.length - 1]
     if ((event.shiftKey && event.target === first) || (!event.shiftKey && event.target === last)) {
@@ -311,7 +323,7 @@ export default function EmbeddedPayment({ locale, clientSecret, publishableKey, 
           <button ref={closeButton} type="button" className={styles.close} onClick={onClose} disabled={busy}
             aria-label={en ? 'Close payment' : 'Fermer le paiement'}>×</button>
         </header>
-        <div className={styles.content}>
+        <div className={styles.layout}><div className={styles.content}>
           <AlcoholNotice inline />
           {fulfillmentNote && <p className={styles.note}>{fulfillmentNote}</p>}
           {fatal && <p role="alert" className={styles.error}>{en ? 'Payment is temporarily unavailable. Your bag is saved.' : 'Le paiement est momentanément indisponible. Votre panier est conservé.'}</p>}
@@ -373,6 +385,17 @@ export default function EmbeddedPayment({ locale, clientSecret, publishableKey, 
             {summary && <button type="submit" className={styles.primary} disabled={busy}>{busy ? (en ? 'Confirming…' : 'Règlement en cours…') : (en ? `Pay ${summary.total.total.amount}` : `Régler ${summary.total.total.amount}`)}</button>}
           </form>
         </div>
+        <aside className={styles.sidebar} aria-label={en ? 'Order summary' : 'Résumé de la commande'}>
+          <section><h3>{en ? 'Order summary' : 'Résumé de la commande'}</h3>
+            <ul className={styles.selection}>{items.map((item, index) => {
+              const product = cartProducts.find(p => p.sku === item.sku)
+              return product ? <li key={`${item.sku}-${index}`}><div className={styles.productImage}><Image src={product.image} alt={product.name} fill sizes="120px" /></div><div><strong>{product.name}</strong><p>{product.format} · {en ? 'Qty' : 'Qté'} {item.quantity}</p>{item.personalization && <p>{en ? 'Initials' : 'Initiales'} : {item.personalization.initials}</p>}<p>{money(product.amount * item.quantity)}</p></div></li> : null
+            })}</ul>
+          </section>
+          <section><h3>{en ? 'Packaging & gifts' : 'Emballage & Cadeaux'}</h3><p>{isGift ? (en ? 'Gift preference selected' : 'Attention cadeau sélectionnée') : (en ? 'No gift message' : 'Sans message cadeau')}</p>{giftMessage && <p className={styles.giftMessage}>{giftMessage}</p>}</section>
+          <section><h3>Total</h3><dl className={styles.totals}><div><dt>{en ? 'Your selection' : 'Votre sélection'}</dt><dd>{money(cartSubtotal(items))}</dd></div><div><dt>{en ? 'Delivery' : 'Livraison'}</dt><dd>{en ? 'Complimentary' : 'Offerte'}</dd></div><div><dt>{en ? 'Total including tax' : 'Total TTC'}</dt><dd>{summary ? summary.total.total.amount : money(cartSubtotal(items))}</dd></div></dl></section>
+          <section><h3>{en ? 'Help & services' : 'Aide & Services'}</h3><details><summary>{en ? 'Secure payment' : 'Paiement sécurisé'}</summary><p>{en ? 'Card, Apple Pay and PayPal are offered only when available. No account creation required.' : 'Carte, Apple Pay et PayPal sont proposés uniquement lorsqu’ils sont disponibles. Sans création de compte.'}</p></details><details><summary>{en ? 'Complimentary delivery' : 'Livraison offerte'}</summary><p>{shippingDescription(locale, 'FR')} {shippingDescription(locale, 'MC')}</p></details><details><summary>{en ? 'Returns & terms' : 'Retours & conditions'}</summary><a href={locale === 'en' ? '/en/cgv' : '/cgv'} target="_blank" rel="noreferrer">{en ? 'Read the terms of sale' : 'Consulter les conditions de vente'}</a></details></section>
+        </aside></div>
       </div>
     </div>, document.body,
   )

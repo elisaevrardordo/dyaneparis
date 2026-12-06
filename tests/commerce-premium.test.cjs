@@ -61,14 +61,14 @@ test('gift intent without a note is stored, immutable per attempt, preserved aft
     const html = renderOrders([row]); assert.ok(html.includes('Offrir en cadeau')); assert.ok(html.includes('Aucun message à imprimer.')); assert.ok(!html.includes('Préparer la carte'))
   } finally { await pg.close() }
 })
-test('stock summary keeps the configured shipping price when stock or tax is unconfirmed', async () => {
+test('unverified stock or tax keeps checkout closed while shipping remains complimentary', async () => {
   const previous = process.env.STRIPE_DATABASE_URL
   process.env.STRIPE_DATABASE_URL = 'local_fixture'
   try {
     const items = [{ sku: 'dyane-sculpture-25cl', quantity: 1 }]
     const failed = load('lib/stripe/cart-summary.ts', { './store': { orderPool: () => ({ query: async () => { throw Error('offline') } }) } })
     const unknown = await failed.cartSummary(items)
-    assert.equal(unknown.stockVerified,false); assert.equal(unknown.shipping,1500); assert.equal(unknown.total,7000); assert.equal(unknown.tax,null)
+    assert.equal(unknown.stockVerified,false); assert.equal(unknown.shipping,0); assert.equal(unknown.total,5500); assert.equal(unknown.tax,null)
     const ready = load('lib/stripe/cart-summary.ts', { './store': { orderPool: () => ({ query: async () => ({ rows: [{ sku: items[0].sku, active: true, available: 0 }] }) }) }, './config': { checkoutConfig: () => { throw Error('disabled') } } })
     const empty = await ready.cartSummary(items)
     assert.equal(empty.stockVerified,true); assert.equal(empty.limits[items[0].sku],0); assert.equal(empty.checkoutAvailable,false)

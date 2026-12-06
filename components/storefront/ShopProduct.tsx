@@ -1,6 +1,9 @@
 'use client'
+import SeasonalNotice from '@/components/seasonal/SeasonalNotice'
 import { ProductTracking } from '@/components/analytics/Tracking'
 import { formatPrice } from '@/lib/formatPrice'
+import { deliveryEstimateLabel } from '@/lib/deliveryEstimate'
+import { shippingDeliveryDescription } from '@/lib/shipping'
 import { fulfillmentForSku, preorderTerms, shopDeliveryTerms } from '@/lib/orders/fulfillment'
 
 import { personalizationNotice } from '@/lib/personalization/catalog'
@@ -28,6 +31,7 @@ export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCart
   const format = work.format || product?.format || ''
   const no2 = work.collection === 'no2'
   const cart = useCart()
+  const [estimate, setEstimate] = useState<string | null>(null)
   const [limit, setLimit] = useState<number | null>(initialAvailability === 'InStock' ? 1 : initialAvailability === 'OutOfStock' ? 0 : null)
   const en = locale === 'en'
   const t = (fr: string, english: string) => en ? english : fr
@@ -38,15 +42,15 @@ export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCart
     ? t('Disponibilité à confirmer auprès de la Conciergerie.', 'Contact the Concierge to confirm availability.')
     : limit > 0 ? null : t('Indisponible.', 'Unavailable.')
   const availabilityNotice = canPurchase ? stockStatus : t(
-    'Disponible auprès de la Conciergerie. Livraison sous 5 jours ouvrés en France métropolitaine et à Monaco.',
-    'Available through the Concierge. Delivery within 5 business days in metropolitan France and Monaco.',
+    'Disponible auprès de la Conciergerie. Livraison offerte en France métropolitaine et à Monaco.',
+    'Available through the Concierge. Complimentary delivery in metropolitan France and Monaco.',
   )
   useEffect(() => {
     if (!canPurchase || !sku) return
     const controller = new AbortController()
     void fetch('/api/stripe/cart-summary', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items: [{ sku, quantity: 1 }], flow: 'commerce' }), signal: controller.signal })
-      .then(async response => { if (!response.ok) return; const result = await response.json(); if (!controller.signal.aborted && result.stockVerified && Number.isInteger(result.limits?.[sku])) setLimit(result.limits[sku]) }).catch(() => {})
+      .then(async response => { if (!response.ok) return; const result = await response.json(); if (!controller.signal.aborted && result.stockVerified && Number.isInteger(result.limits?.[sku])) { setLimit(result.limits[sku]); setEstimate(result.deliveryEstimates?.FR || null) } }).catch(() => {})
     return () => controller.abort()
   }, [sku, canPurchase])
   const workSlug = no2 ? 'dyane-no2-basil-smash' : 'dyane-no1-pornstar-martini'
@@ -66,13 +70,18 @@ export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCart
         <section id="creation-commande" className={showcase.formatPurchase} aria-label={t('Votre création', 'Your creation')}>
           {sandboxCartEnabled && <p className={s.notice}>{t('SANDBOX · AUCUN ACHAT RÉEL', 'SANDBOX · NO REAL PURCHASE')}</p>}
           <p className={showcase.formatPrice}>{product ? <>{formatPrice(product.amount, locale)}</> : t('Sur demande', 'On request')}</p>
-          {preorder && <p className={s.status}>{preorderTerms(locale, canPurchase)}</p>}
+          <div className={s.purchaseFacts}>
+            <p className={s.deliveryFact}>{preorder ? preorderTerms(locale, canPurchase) : shippingDeliveryDescription(locale, false)}</p>{estimate && <p>{t('Livraison estimée en France : ', 'Estimated delivery in France: ')}{deliveryEstimateLabel(estimate, locale)}</p>}
+            <p>{t('Livraison offerte en France métropolitaine et à Monaco, sans minimum.', 'Complimentary delivery in metropolitan France and Monaco, with no minimum.')}</p>
+            <p>{t('Initiales offertes · livraison sous 5 jours ouvrés avec personnalisation.', 'Complimentary initials · delivery within 5 business days with personalisation.')}</p>
+          </div>
           {canPurchase && product && (
             <button type="button" className={showcase.orderButton} disabled={!cart.loaded || cart.adding || limit === 0} onClick={() => cart.add(product.sku)}>
               {cart.adding ? t('Ajout en cours…', 'Adding…') : preorder ? preorderLabel : t('AJOUTER AU PANIER', 'ADD TO BAG')}
             </button>
           )}
           {(!canPurchase || !product) && <Link className={showcase.orderButton} href={path('/contact')}>{preorder ? preorderLabel : t('Contacter la Conciergerie', 'Contact the Concierge')}</Link>}
+          <SeasonalNotice locale={locale} eligible={!preorder && limit !== 0} />
           <PersonalizeButton
             sku={sku || work.enquirySku || ''}
             locale={locale}

@@ -437,7 +437,7 @@ test('Checkout creates only server-priced sessions with Tax, invoices, shipping 
     assert.equal(params.shipping_address_collection.allowed_countries[0], 'FR')
     assert.equal(params.shipping_options.length, 1)
     const rate = params.shipping_options[0].shipping_rate_data
-    assert.equal(rate.fixed_amount.amount, 1500)
+    assert.equal(rate.fixed_amount.amount, 0)
     assert.equal(rate.fixed_amount.currency, 'eur')
     assert.equal(rate.tax_behavior, 'inclusive')
     assert.equal(params.success_url, 'http://localhost:3000/paiement-test?result=returned')
@@ -504,9 +504,9 @@ function vatSession(country, subtotal, fee, tax) {
 test('the four cocktail SKUs can use the verified rate; the artwork and new SKUs stay outside it', () => {
   for (const sku of ['dyane-sculpture-25cl', 'dyane-sculpture-150cl', 'dyane-no2-25cl', 'dyane-no2-150cl']) assert.ok(vat.isManualVatCocktail(sku))
   for (const sku of ['teo-for-dyane', 'other-artwork']) assert.ok(!vat.isManualVatCocktail(sku))
-  assert.equal(vat.manualShippingLine(5500, 'FR', 'fr', rates.FR).price_data.unit_amount, 1500)
-  assert.equal(vat.manualShippingLine(5500, 'MC', 'fr', rates.MC).price_data.unit_amount, 2000)
-  assert.equal(vat.manualShippingLine(20000, 'MC', 'fr', rates.MC).price_data.unit_amount, 2000)
+  assert.equal(vat.manualShippingLine(5500, 'FR', 'fr', rates.FR), undefined)
+  assert.equal(vat.manualShippingLine(5500, 'MC', 'fr', rates.MC), undefined)
+  assert.equal(vat.manualShippingLine(20000, 'MC', 'fr', rates.MC), undefined)
   assert.equal(vat.manualShippingLine(20001, 'MC', 'fr', rates.MC), undefined)
 })
 
@@ -530,4 +530,14 @@ test('manual VAT rejects an untaxed or duplicate fee, a wrong jurisdiction and a
   check(session => { session.amount_total += 1100 })
   check(session => { session.collected_information.shipping_details.address.postal_code = '75001' })
   check(session => { session.total_details.amount_tax = 917 })
+})
+
+
+test('complimentary policy validates a paid VAT-inclusive order with zero delivery and rejects a late delivery charge',()=>{
+ const free=vatSession('FR',5500,0,917)
+ free.metadata={dyane_shipping_policy:'complimentary-20261206'}
+ assert.ok(vat.verifyManualVatSession(free,rates,5500))
+ const charged=vatSession('FR',5500,1500,1167)
+ charged.metadata={dyane_shipping_policy:'complimentary-20261206'}
+ assert.ok(!vat.verifyManualVatSession(charged,rates,5500))
 })

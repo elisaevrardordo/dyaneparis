@@ -8,7 +8,7 @@ import { cartLineKey, validatePersonalization, type CartItem, type Personalizati
 import { normalizeGiftMessage, validGiftMessage } from '../gifts/message'
 import { commerceIntegration, isSingleFulfillment, type Fulfillment } from '../orders/fulfillment'
 import { isManualShippingLine, isManualVatCocktail, manualVatFromMetadata, verifyManualVatSession } from './manualVat'
-import { isDeliveryCountry, isDeliveryPostcode, shippingAmount } from '../shipping'
+import { isDeliveryCountry, isDeliveryPostcode, recordedShippingAmount } from '../shipping'
 
 let pool: Pool | undefined
 export function orderPool() {
@@ -202,16 +202,16 @@ export async function applySession(db: PoolClient, eventId: string, session: Str
   const subtotal = Number(order.params.metadata?.dyane_subtotal)
   if (next === 'paid' && commerce) {
     if (manualVat) {
-      if (!items.every(item => isManualVatCocktail(item.sku)) || !verifyManualVatSession(session, manualVat, subtotal)) next = 'manual_review'
+      if (!items.every(item => isManualVatCocktail(item.sku)) || !verifyManualVatSession(session, manualVat, subtotal, String(order.params.metadata?.dyane_shipping_policy || 'legacy'))) next = 'manual_review'
     } else if (!isDeliveryCountry(country) || !isDeliveryPostcode(country, delivery?.address.postal_code)
       || !Number.isSafeInteger(subtotal) || subtotal <= 0
-      || session.shipping_cost?.amount_total !== shippingAmount(subtotal, country)
-      || session.amount_total !== subtotal + shippingAmount(subtotal, country)) next = 'manual_review'
+      || session.shipping_cost?.amount_total !== recordedShippingAmount(subtotal, country, String(order.params.metadata?.dyane_shipping_policy || 'legacy'))
+      || session.amount_total !== subtotal + recordedShippingAmount(subtotal, country, String(order.params.metadata?.dyane_shipping_policy || 'legacy'))) next = 'manual_review'
   }
   const snapshot = {
     currency: session.currency, amountSubtotal: manualVat ? subtotal : session.amount_subtotal, amountTotal: session.amount_total,
     amountTax: session.total_details?.amount_tax,
-    amountShipping: manualVat && isDeliveryCountry(country) ? shippingAmount(subtotal, country) : session.total_details?.amount_shipping,
+    amountShipping: manualVat && isDeliveryCountry(country) ? recordedShippingAmount(subtotal, country, String(order.params.metadata?.dyane_shipping_policy || 'legacy')) : session.total_details?.amount_shipping,
     taxStatus: session.automatic_tax?.status, paymentStatus: session.payment_status,
     invoiceId, paymentIntentId, ...(delivery ? { delivery } : {}),
   }

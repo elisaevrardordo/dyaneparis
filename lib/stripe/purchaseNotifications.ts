@@ -57,7 +57,7 @@ export async function enqueueProductionPurchaseEmails(db: PoolClient, order: Pai
       quantity,
     })),
     paidTotal: formatTotal(locale),
-    dispatchMessage: order.fulfillment ? shippingDeliveryDescription(locale, preorder) : undefined,
+    dispatchMessage: order.fulfillment ? shippingDeliveryDescription(locale, preorder, order.items.some(item => Boolean(item.personalization))) : undefined,
     paymentMessage: preorder ? (locale === 'en' ? 'Payment was taken when you placed your preorder.' : 'Le paiement a été effectué lors de votre précommande.') : undefined,
   } as const
   const customer = recipient ? {
@@ -71,7 +71,7 @@ export async function enqueueProductionPurchaseEmails(db: PoolClient, order: Pai
         `${quantity} × ${name}${personalization ? ` · ${personalization.initials} · ${finishLabel(personalization.finish, 'fr')}` : ''}`
       ),
       `Total réglé · ${formatTotal('fr')}`,
-      ...(order.fulfillment ? [shippingDeliveryDescription('fr', preorder)] : []),
+      ...(order.fulfillment ? [shippingDeliveryDescription('fr', preorder, order.items.some(item => Boolean(item.personalization)))] : []),
       ...(recipient ? [] : ['Adresse e-mail du client indisponible. Vérifiez la commande avant de le contacter.']),
     ].join('\n'),
   }

@@ -1,7 +1,9 @@
 'use client'
+import SeasonalNotice from '@/components/seasonal/SeasonalNotice'
 import { trackCommerce } from '@/lib/analytics/client'
 import { PurchaseTracking } from '@/components/analytics/Tracking'
 import { formatPrice } from '@/lib/formatPrice'
+import { deliveryEstimateLabel } from '@/lib/deliveryEstimate'
 import { shippingAmount, shippingDescription, shippingDeliveryDescription } from '@/lib/shipping'
 import { fulfillmentForSku, preorderTerms, type Fulfillment } from '@/lib/orders/fulfillment'
 
@@ -44,7 +46,7 @@ function Icon({ name, size = 22 }: { name: string; size?: number }) {
 }
 
 type Summary = { subtotal: number; checkoutAvailable: boolean; stockVerified: boolean;
-  limits: Record<string, number>; mode?: 'test' | 'live' }
+  limits: Record<string, number>; deliveryEstimates?: { FR: string | null; MC: string | null }; mode?: 'test' | 'live' }
 type Group = { fulfillment: Fulfillment; items: CartItem[] }
 type Checkout = { clientSecret: string; publishableKey: string; returnPath: string; attemptId: string; fulfillment: Fulfillment }
 type OrderStatus = { order: string; status: 'pending' | 'paid' | 'expired' | 'manual_review' | 'unavailable';
@@ -294,7 +296,7 @@ export default function CartPage({ locale, manualVatEnabled = false }: { locale:
   const totals = new Map<string, number>()
   for (const item of items) totals.set(item.sku, (totals.get(item.sku) || 0) + item.quantity)
   const groupTitle = (fulfillment: Fulfillment) => fulfillment === 'preorder' ? t('Précommandes', 'Preorders') : t('Articles en stock', 'In-stock items')
-  const groupTerms = (fulfillment: Fulfillment) => fulfillment === 'preorder' ? preorderTerms(locale) : shippingDeliveryDescription(locale, false)
+  const groupTerms = (fulfillment: Fulfillment, selection: CartItem[] = []) => fulfillment === 'preorder' ? preorderTerms(locale) : shippingDeliveryDescription(locale, false, selection.some(item => Boolean(item.personalization)))
   const estimateRange = (lower: number, upper: number) => lower === upper ? money(lower) : `${money(lower)} ${t('à', 'to')} ${money(upper)}`
   const testMode = checkoutGroups.some(group => summaries[group.fulfillment]?.mode === 'test')
   const statusMessage = returnedOrder ? {
@@ -324,7 +326,7 @@ export default function CartPage({ locale, manualVatEnabled = false }: { locale:
         <p className={s.srOnly} aria-live="polite" aria-atomic="true">{announcement}</p>
         {(storageError || cartStorageError) && <p className={s.notice}>{t('Votre navigateur ne permet pas de conserver le panier après fermeture de cette page.', 'Your browser cannot save your bag after this page is closed.')}</p>}
         {statusMessage && <div className={s.notice} role="status"><p>{statusMessage}</p>
-          {verifiedOrder?.fulfillment && (verifiedOrder.status === 'paid' || verifiedOrder.status === 'pending') && <p>{groupTerms(verifiedOrder.fulfillment)}</p>}
+          {verifiedOrder?.fulfillment && (verifiedOrder.status === 'paid' || verifiedOrder.status === 'pending') && <p>{groupTerms(verifiedOrder.fulfillment, verifiedOrder.items)}</p>}
           {verifiedOrder?.status === 'paid' && !verifiedOrder.items?.length && <p>{t('La liste des articles réglés est momentanément indisponible. Votre panier est conservé.', 'The list of paid items is temporarily unavailable. Your bag has been saved.')}</p>}
           {(verifiedOrder?.status === 'pending' || verifiedOrder?.status === 'unavailable' || (verifiedOrder?.status === 'paid' && !verifiedOrder.items?.length)) && <button type="button" className={s.statusRetry} onClick={() => setStatusRefresh(value => value + 1)}>{t('Vérifier à nouveau', 'Check again')}</button>}
           {verifiedOrder?.status === 'manual_review' && <Link className={s.statusRetry} href={path('/contact')}>{t('Contacter la Conciergerie', 'Contact the Concierge')}</Link>}
@@ -332,7 +334,7 @@ export default function CartPage({ locale, manualVatEnabled = false }: { locale:
         {result === 'returned' && !returnedOrder && <p className={s.notice} role="status">{t('Vous êtes de retour du paiement. La confirmation de votre commande dépend de la validation du paiement.', 'You have returned from checkout. Your order is confirmed after payment has been verified.')}</p>}
         {result === 'cancelled' && <p className={s.notice} role="status">{t('Votre paiement a été interrompu. Votre panier est conservé. Une éventuelle réservation sera libérée à l’expiration de la session.', 'Checkout was interrupted. Your bag is saved. Any reservation is released when the checkout session expires.')}</p>}
         {!loaded ? <div className={s.loading} aria-busy="true">{t('Chargement de votre panier…', 'Loading your bag…')}</div> : groups.length ? groups.map(group => <section className={s.itemGroup} key={group.fulfillment} aria-labelledby={`bag-${group.fulfillment}`}>
-          <div className={s.itemGroupHeading}><h2 id={`bag-${group.fulfillment}`}>{groupTitle(group.fulfillment)}</h2><p>{groupTerms(group.fulfillment)}</p></div>
+          <div className={s.itemGroupHeading}><h2 id={`bag-${group.fulfillment}`}>{groupTitle(group.fulfillment)}</h2><p>{group.fulfillment === 'stock' && group.items.some(item => item.personalization) ? shippingDeliveryDescription(locale, false, true) : groupTerms(group.fulfillment)}</p></div>
           <ul className={s.items}>{group.items.map(item => {
             const product = cartProducts.find(p => p.sku === item.sku)
             if (!product) return null
@@ -362,21 +364,12 @@ export default function CartPage({ locale, manualVatEnabled = false }: { locale:
           })}</ul>
         </section>) : <div className={s.empty}><Icon name="bag" size={34} /><h2>{t('Votre panier attend sa première œuvre.', 'Your bag awaits its first creation.')}</h2><p>{t('Deux formats, une même rencontre entre l’art et la mixologie.', 'Two formats, one encounter between art and mixology.')}</p><Link href={path('/oeuvres')}>{t('Découvrir les créations', 'Discover the collection')} <span aria-hidden="true">↗</span></Link></div>}
 
-        {loaded && <section className={`${s.additions} ${items.length ? s.afterGifting : ''}`} aria-label={t('Choisir un format', 'Choose a size')}>
-          <p>{t(items.length ? 'Compléter votre sélection' : 'Choisir votre format', items.length ? 'Complete your selection' : 'Choose your size')}</p>
-          <div>{cartProducts.filter(p => !items.some(i => i.sku === p.sku)).map(p => p.sku === TEO_ARTWORK_SKU
-            ? <Link key={p.sku} href={path(p.href)} className={s.chooseComposition}>{p.name} · {p.format}<span>{money(p.amount)}</span><Icon name="arrow" size={16} /></Link>
-            : <button key={p.sku} type="button" onClick={() => add(p.sku)} disabled={locked || adding}>{p.name} · {p.format}<span>{money(p.amount)}</span><Icon name="plus" size={16} /></button>)}</div>
-        </section>}
 
-        <PackagingSection locale={locale} options={giftOptions} message={giftMessage} confirmation={giftConfirmation} disabled={locked || adding || !loaded}
-          onGift={isGift => { setGiftOptions({ isGift }); if (!isGift) { setGiftMessage(''); setGiftConfirmation(t('L’option cadeau et son message ont été retirés.', 'The gift preference and message have been removed.')) } }}
-          onMessage={() => setGiftOpen(true)} />
       </section>
 
       <aside className={s.right} aria-label={t('Récapitulatif de commande', 'Order summary')}>
-        <div className={s.summary}><h2 className={s.summaryTitle}>{checkoutGroups.length > 1 ? t('Vos commandes', 'Your orders') : t('Votre commande', 'Your order')}</h2>
-          {checkoutGroups.length > 1 && <p className={s.splitNote}>{t('Les articles en stock et les précommandes se règlent séparément. La livraison est calculée pour chaque commande.', 'In-stock items and preorders are paid for separately. Shipping is calculated for each order.')}</p>}
+        <div className={s.summary} id="cart-order-summary" tabIndex={-1}><h2 className={s.summaryTitle}>{checkoutGroups.length > 1 ? t('Vos commandes', 'Your orders') : t('Votre commande', 'Your order')}</h2>
+          {checkoutGroups.length > 1 && <p className={s.splitNote}>{t('Les articles en stock et les précommandes se règlent et sont livrés séparément. La livraison est offerte pour chacune.', 'In-stock items and preorders are paid for and delivered separately. Delivery is complimentary for both.')}</p>}
           {checkoutGroups.length > 1 && giftOptions.isGift && <p className={s.splitNote}>{t('Vos options cadeau s’appliquent à chaque commande.', 'Your gift preferences apply to each order.')}</p>}
           {conciergeArtwork && <section className={s.orderGroup} aria-labelledby="order-teo">
             <h3 id="order-teo">Teo for Dyane</h3>
@@ -396,13 +389,14 @@ export default function CartPage({ locale, manualVatEnabled = false }: { locale:
 
             return <section key={fulfillment} className={s.orderGroup} aria-labelledby={`order-${fulfillment}`}>
               <h3 id={`order-${fulfillment}`}>{groupTitle(fulfillment)}</h3>
+              <SeasonalNotice locale={locale} eligible={fulfillment === 'stock' && group.items.some(item => !item.personalization)} />
               <dl className={s.totals}>
                 <div><dt>{t('Sous-total', 'Subtotal')}</dt><dd>{money(subtotal)}</dd></div>
                 <div><dt>{t('Livraison France / Monaco', 'France / Monaco shipping')}</dt><dd>{shippingFrance === 0 ? t('Offerte', 'Complimentary') : estimateRange(shippingFrance, shippingMonaco)}</dd></div>
                 <div><dt>{t('Taxes', 'Tax')}</dt><dd>{t('Incluses', 'Included')}</dd></div>
               </dl>
               <div className={s.total}><span>{t('Total estimé', 'Estimated total')}</span><strong>{estimateRange(subtotal + shippingFrance, subtotal + shippingMonaco)}</strong></div>
-              <p className={s.taxNote}>{t('Livraison et détail de la TVA confirmés selon votre adresse.', 'Shipping and the tax breakdown are confirmed using your address.')}</p>
+              <p className={s.taxNote}>{t('Livraison offerte. Détail de la TVA confirmé selon votre adresse.', 'Complimentary delivery. The tax breakdown is confirmed using your address.')}</p>{summary?.deliveryEstimates?.FR && <p className={s.taxNote}>{t('Livraison estimée en France : ', 'Estimated delivery in France: ')}{deliveryEstimateLabel(summary.deliveryEstimates.FR, locale)}. {t('Estimation à compter de la validation de la commande.', 'Estimate from order confirmation.')}</p>}
               <form onSubmit={event => void checkout(event, group)}>
                 <button className={s.checkout} type="submit" disabled={!loaded || locked || adding || !checkoutReady || statusBlocksCheckout(fulfillment)}>{busy === fulfillment ? t('Ouverture du paiement…', 'Opening checkout…') : checkoutLabel}</button>
               </form>
@@ -415,13 +409,29 @@ export default function CartPage({ locale, manualVatEnabled = false }: { locale:
           <Link href={path('/oeuvres')} className={s.continue}>{t('Continuer mes achats', 'Continue shopping')}</Link>
           <p className={s.secure}><Icon name="lock" size={13} />{t('Paiement sécurisé', 'Secure payment')}</p>
         </div>
+      </aside>
+      <section className={s.extras} aria-label={t('Options et autres créations', 'Options and more creations')}>
+        {loaded && items.length > 0 && <details className={s.giftDetails} open={giftOptions.isGift || Boolean(giftMessage) || undefined}>
+          <summary><span>{t('Ajouter une attention cadeau', 'Add a gift touch')}<small>{t('Message personnalisé offert · facultatif', 'Complimentary personal message · optional')}</small></span><Icon name="plus" size={18} /></summary>
+        <PackagingSection locale={locale} options={giftOptions} message={giftMessage} confirmation={giftConfirmation} disabled={locked || adding || !loaded}
+          onGift={isGift => { setGiftOptions({ isGift }); if (!isGift) { setGiftMessage(''); setGiftConfirmation(t('L’option cadeau et son message ont été retirés.', 'The gift preference and message have been removed.')) } }}
+          onMessage={() => setGiftOpen(true)} />
+        </details>}
+        {loaded && <section className={`${s.additions} ${items.length ? s.afterGifting : ''}`} aria-label={t('Choisir un format', 'Choose a size')}>
+          <p>{t(items.length ? 'Compléter votre sélection' : 'Choisir votre format', items.length ? 'Complete your selection' : 'Choose your size')}</p>
+          <div>{cartProducts.filter(p => !items.some(i => i.sku === p.sku)).map(p => p.sku === TEO_ARTWORK_SKU
+            ? <Link key={p.sku} href={path(p.href)} className={s.chooseComposition}>{p.name} · {p.format}<span>{money(p.amount)}</span><Icon name="arrow" size={16} /></Link>
+            : <button key={p.sku} type="button" onClick={() => add(p.sku)} disabled={locked || adding}>{p.name} · {p.format}<span>{money(p.amount)}</span><Icon name="plus" size={16} /></button>)}</div>
+        </section>}
+      </section>
+      <div className={s.assistance}>
         <div className={s.services}><h2>{t('Aide & services', 'Help & services')}</h2>
           <details><summary><Icon name="card" /><span><strong>{t('Paiement sécurisé', 'Secure payment')}</strong><small>{t('Vos informations restent protégées', 'Your information stays protected')}</small></span><Icon name="arrow" size={18} /></summary><p>{t('Le paiement est sécurisé par Stripe. Les moyens disponibles sont proposés lors du paiement. Dyane Paris ne conserve pas vos coordonnées bancaires.', 'Payment is secured by Stripe. Available payment methods are shown at checkout. Dyane Paris does not store your card details.')}</p></details>
           <details><summary><Icon name="truck" /><span><strong>{t('Livraison & expédition', 'Shipping & delivery')}</strong><small>{t('Les modalités de votre commande', 'Details for your order')}</small></span><Icon name="arrow" size={18} /></summary><p>{shippingDescription(locale, 'FR')} {shippingDescription(locale, 'MC')} <Link href={path('/contact')}>{t('Échanger avec la Maison', 'Contact the House')}</Link></p></details>
           <details><summary><Icon name="return" /><span><strong>{t('Retours & conditions', 'Returns & conditions')}</strong><small>{t('Les engagements de la Maison', 'The House’s commitments')}</small></span><Icon name="arrow" size={18} /></summary><p>{t('Consultez les conditions applicables à votre achat, à la rétractation et aux éventuelles personnalisations.', 'Read the terms that apply to your purchase, withdrawal rights and any personalisation.')} <Link href={path('/cgv')}>{t('Lire les conditions de vente', 'Read the terms of sale')}</Link></p></details>
         </div>
         <div className={s.alcohol}><strong>{t('Vente réservée aux personnes majeures.', 'For adults of legal drinking age only.')}</strong><p>{t('Une preuve de majorité doit pouvoir être présentée lors de la délivrance. L’abus d’alcool est dangereux pour la santé. À consommer avec modération.', 'Proof of age must be available on delivery. Alcohol abuse is harmful to your health. Please drink responsibly.')}</p><Link href={path('/cgv')}>{t('Conditions générales de vente', 'Terms of sale')}</Link></div>
-      </aside>
+      </div>
     </main>
     {giftOpen && <GiftMessageModal message={giftMessage} locale={locale} onClose={() => setGiftOpen(false)} onSave={message => {
       setGiftMessage(normalizeGiftMessage(message))
@@ -431,9 +441,15 @@ export default function CartPage({ locale, manualVatEnabled = false }: { locale:
     {detailsSku && <ProductDetailsModal sku={detailsSku} locale={locale} onClose={() => setDetailsSku(null)} />}
     {availabilitySku && <AvailabilityModal locale={locale} fulfillment={fulfillmentForSku(availabilitySku)} verified={summaries[fulfillmentForSku(availabilitySku)]?.stockVerified === true} limit={limits[availabilitySku]} refreshing={refreshing} onRefresh={() => setRefresh(value => value + 1)} onClose={() => setAvailabilitySku(null)} />}
     {payment && <EmbeddedPayment key={payment.attemptId} locale={locale} clientSecret={payment.clientSecret} publishableKey={payment.publishableKey}
-      attemptId={payment.attemptId} returnPath={payment.returnPath} fulfillmentNote={groupTerms(payment.fulfillment)} onClose={() => setPayment(null)} />}
+      attemptId={payment.attemptId} returnPath={payment.returnPath} fulfillmentNote={groupTerms(payment.fulfillment, items.filter(item => fulfillmentForSku(item.sku) === payment.fulfillment))} items={items.filter(item => fulfillmentForSku(item.sku) === payment.fulfillment)} giftMessage={giftMessage} isGift={giftOptions.isGift} onClose={() => setPayment(null)} />}
     <PremiumLoader phase={checkoutLoading.phase} label={t('Ouverture de votre paiement sécurisé', 'Opening your secure checkout')} onCancel={() => checkoutRequest.current?.abort('cancel')} />
     <PurchaseTracking order={verifiedOrder?.status === 'paid' ? verifiedOrder.order : null} />
+    {loaded && checkoutGroups.length > 0 && !locked && <nav className={s.mobileCheckout} data-mobile-purchase aria-label={t('Accès au paiement', 'Checkout access')}>
+      <div><span>{checkoutGroups.length === 1 ? t('Total estimé · livraison incluse', 'Estimated total · shipping included') : t('Paiements séparés', 'Separate payments')}</span><strong>{checkoutGroups.length === 1
+        ? estimateRange(cartSubtotal(checkoutGroups[0].items) + shippingAmount(cartSubtotal(checkoutGroups[0].items), 'FR'), cartSubtotal(checkoutGroups[0].items) + shippingAmount(cartSubtotal(checkoutGroups[0].items), 'MC'))
+        : t('Stock et précommande', 'In-stock and preorder')}</strong></div>
+      <a href="#cart-order-summary">{t('Voir ma commande', 'Review my order')}<Icon name="arrow" size={15} /></a>
+    </nav>}
     <Footer />
   </div>
 }

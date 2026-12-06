@@ -6,3 +6,13 @@
 .offerFacts{font-size:13px;line-height:1.6;color:#30302c;margin:0 0 16px}
 .mobilePurchase{display:none}
 @media(max-width:900px){.showcasePage{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}.mobilePurchase{position:fixed;bottom:0;left:0;right:0;z-index:40;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));font:300 12px/1.5 var(--font-cart-sans),sans-serif}.mobilePurchase a{display:flex;align-items:center;justify-content:center;min-height:48px;min-width:112px;padding:12px;background:#171717;color:#fff;text-decoration:none}.mobilePurchase a:focus-visible{outline:2px solid #6b1a2a;outline-offset:3px}}
+
+.purchaseFacts{margin:0 0 16px;font-family:var(--font-cart-sans),sans-serif;font-size:12px;line-height:1.55;color:#454545}
+.purchaseFacts p{margin:0 0 6px;font-size:inherit;color:inherit}
+.purchaseFacts .deliveryFact{color:#262626;font-weight:400}
+@media(max-width:900px){
+  .purchaseFacts{order:-1;font-size:13px;margin:0 0 16px}
+  .purchaseFacts+.orderButton{order:0!important;margin-bottom:0!important}
+  .status,.notice,.personalization p,.details p{font-size:13px;line-height:1.65;color:#555}
+  .details summary{font-size:12px;min-height:44px;display:flex;align-items:center}
+}

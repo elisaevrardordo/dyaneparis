@@ -3,6 +3,7 @@ import CollectionChapters from '@/components/collection/CollectionChapters'
 import EditorialImage from '@/components/editorial/EditorialImage'
 import EditorialEmblem from '@/components/editorial/EditorialEmblem'
 import { sculpturePages, storefront } from '@/content/storefront'
+import { fulfillmentForSku } from '@/lib/orders/fulfillment'
 import { localizedPath } from '@/i18n/paths'
 import LuxuryProductCard from './LuxuryProductCard'
 import CampaignVideo from './CampaignVideo'
@@ -14,16 +15,22 @@ import s from './Storefront.module.css'
 export default function StorefrontHome({ locale }: { locale: 'fr' | 'en' }) {
   const en = locale === 'en'
   const universe = storefront.universe[locale]
+  const works = [...sculpturePages].sort((a, b) => Number(fulfillmentForSku(a.sku || '') === 'preorder') - Number(fulfillmentForSku(b.sku || '') === 'preorder'))
   const sections = {
     hero: (
       <section className={s.hero} data-page-hero data-scroll-section data-header-foreground={storefront.hero.foreground} aria-label={en ? 'The world of Dyane Paris' : 'L’univers Dyane Paris'}>
         <h1 className={s.srOnly}>{en ? 'Dyane Paris - French House of Liquid Art, cocktails in hand-painted porcelain sculptures' : 'Dyane Paris - Maison française d’Art Liquide, cocktails en sculptures de porcelaine peintes à la main'}</h1>
         {storefront.hero.images.map((photo, photoIndex) => (
-          <Link className={s.heroTile} href={localizedPath(locale, photo.href)} key={photo.href}>
+          <Link className={s.heroTile} href={photoIndex === 0 ? "#home-creations" : localizedPath(locale, photo.href)} key={photo.href}>
             <EditorialImage src={photo.src} alt="" fill priority={photoIndex === 0} fetchPriority={photoIndex === 0 ? "high" : "auto"} sizes="(max-width: 768px) 100vw, 50vw" style={{ objectPosition: photo.position }} />
             <span className={s.heroCaption}>
               <span className={s.heroTitle}>{en ? photo.titleEn : photo.title}</span>
               <span className={s.heroSubtitle}>{en ? photo.subtitleEn : photo.subtitle}</span>
+              {photoIndex === 0 && <>
+                <span className={s.heroDescription}>{en ? 'French ready-to-serve cocktails, in hand-painted porcelain sculptures.' : 'Cocktails français prêts à servir, dans des sculptures en porcelaine peintes à la main.'}</span>
+                <span className={s.heroService}>{en ? 'Complimentary delivery in France and Monaco.' : 'Livraison offerte en France et à Monaco.'}</span>
+                <span className={s.heroCta}>{en ? 'Discover the creations' : 'Découvrir les créations'} <span aria-hidden="true">↗</span></span>
+              </>}
             </span>
           </Link>
         ))}
@@ -35,8 +42,8 @@ export default function StorefrontHome({ locale }: { locale: 'fr' | 'en' }) {
       </div>
     ),
     products: (
-      <section className={s.grid} data-scroll-section data-header-foreground="black" aria-label={en ? 'Works from the House' : 'Les œuvres de la Maison'}>
-        {sculpturePages.map(work => <LuxuryProductCard work={work} locale={locale} key={work.id} />)}
+      <section className={s.grid} id="home-creations" data-scroll-section data-header-foreground="black" aria-label={en ? 'Works from the House' : 'Les œuvres de la Maison'}>
+        {works.map(work => <LuxuryProductCard work={work} locale={locale} key={work.id} />)}
       </section>
     ),
     universe: (
