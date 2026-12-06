@@ -85,7 +85,7 @@ export default function FaqClient() {
                             style={{ ...font, width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '28px 0', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}
                         >
                             <span style={{ fontSize: '13px', letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 400 }}>{faq.question}</span>
-                            <span style={{ fontSize: '18px', opacity: 0.4, transition: 'transform 0.2s', transform: open === i ? 'rotate(180deg)' : 'rotate(0deg)', flexShrink: 0, marginLeft: '24px' }}>∨</span>
+                            <span aria-hidden="true" style={{ fontSize: '18px', opacity: 0.4, flexShrink: 0, marginLeft: '24px' }}>{open === i ? '−' : '+'}</span>
                         </button>
                         {open === i && (
                             <section
