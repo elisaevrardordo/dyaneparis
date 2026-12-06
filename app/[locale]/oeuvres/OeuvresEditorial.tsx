@@ -9,7 +9,7 @@ export default async function OeuvresEditorial({ locale }: { locale: string }) {
     const t = await getTranslations({ locale, namespace: 'oeuvres' })
     return (
         <main className={`theme-page ${styles.page}`} data-page-hero data-header-foreground="black">
-            <CollectionChapters locale={locale} ids={['no1', 'no2', 'teo']} priority />
+            <CollectionChapters locale={locale} ids={['no1', 'no2', 'no3']} priority />
 
             <section className={`${styles.intro} ${styles.seoCopy}`} aria-label={t('intro_title')}>
                 <EditorialEmblem />
@@ -20,7 +20,7 @@ export default async function OeuvresEditorial({ locale }: { locale: string }) {
                 <p className={styles.introBody}>{t('collector_body')}</p>
                 <nav className={styles.introLinks} aria-label={t('intro_links_label')}>
                     <Link href={localizedPath(locale, '/oeuvres/dyane-no1-pornstar-martini')}>{t('no1_link')}</Link>
-                    <Link href={localizedPath(locale, '/oeuvres/dyane-no2-basil-smash')}>{t('no2_link')}</Link>
+                    <Link href={localizedPath(locale, '/sculptures/dyane-no2-moscow-mule-150cl')}>{t('no2_link')}</Link>
                     <Link href={localizedPath(locale, '/commission-a-sculpture')}>{t('commission_link')}</Link>
                 </nav>
             </section>

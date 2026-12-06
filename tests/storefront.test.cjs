@@ -4,35 +4,21 @@ const { existsSync } = require('node:fs')
 const { load } = require('./helpers/load-stripe.cjs')
 const { featuredWorks, featuredPrice, sculpturePages, storefront } = load('content/storefront.ts')
 
-test('five creations have fixed-size product pages and only confirmed displayed prices', () => {
-  assert.equal(featuredWorks.length,5)
-  assert.equal(new Set(featuredWorks.map(work => work.id)).size,5)
-  assert.equal(new Set(featuredWorks.map(work => work.href)).size,5)
-  assert.deepEqual(Array.from(featuredWorks,featuredPrice),[5500,18500,5500,18500,57000])
-  assert.equal(sculpturePages.length,4)
-  for (const collection of ['no1', 'no2']) {
-    const works = featuredWorks.filter(work => work.collection === collection)
-    assert.deepEqual(Array.from(works, work => work.format), ['25 cl', '1,5 L'])
-    for (const work of works) assert.match(work.href, /^\/sculptures\//)
-  }
-  for (const work of featuredWorks.filter(work => work.collection === 'no1')) assert.match(work.subtitle, /Inspiré du Pornstar Martini, 24 % vol\./)
-  assert.deepEqual(Array.from(featuredWorks.filter(work => work.collection === 'no2'), work => work.sku), ['dyane-no2-25cl', 'dyane-no2-150cl'])
-  const teo = featuredWorks.find(work => work.id === 'teo')
-  assert.equal(teo.amount,57000)
-  assert.equal(teo.sku,undefined, 'An announced price does not invent Stripe configuration or stock')
-  assert.match(teo.subtitle,/Cocktail au choix/)
-  const { personalizableWorks } = load('lib/personalization/catalog.ts')
-  assert.equal(personalizableWorks.length,4)
-  assert.ok(!personalizableWorks.some(work => work.sku === teo.enquirySku), 'The Teo artist edition is not available for engraving')
-  for(const work of featuredWorks.filter(work => work.collection === 'no2')) {
-    assert.equal(personalizableWorks.find(item => item.sku === work.sku).format,work.format)
-  }
-  assert.deepEqual(Array.from(featuredWorks[0].images, image => image.src.split('/').at(-1)), [
-    'dyane-paris-no1-25cl-packshot.webp',
-    'dyane-paris-no1-25cl-sculpture-cocktail.webp',
-    'dyane-paris-dyane-no1-cocktail-haute-mixologie.webp',
-  ])
+test('only the three confirmed 1.5 L signature works are highlighted, preserving historical routes', () => {
+  assert.equal(featuredWorks.length,3)
+  assert.deepEqual(Array.from(featuredWorks,work=>work.title),['Dyane No.1','Dyane No.2','Dyane No.3'])
+  assert.deepEqual(Array.from(featuredWorks,featuredPrice),[18500,18500,18500])
+  assert.deepEqual(Array.from(featuredWorks,work=>work.sku),['dyane-sculpture-150cl','dyane-no2-moscow-mule-150cl','dyane-no3-150cl'])
+  assert.ok(featuredWorks.every(work=>work.format==='1,5 L'))
+  assert.match(featuredWorks[1].subtitle,/Moscow Mule/)
+  assert.match(featuredWorks[1].images[0].src,/orange/)
+  assert.match(featuredWorks[2].subtitle,/Basil Smash/)
+  assert.ok(sculpturePages.some(work=>work.href==='/sculptures/dyane-no2-basil-smash-150cl'))
+  const {personalizableWorks}=load('lib/personalization/catalog.ts')
+  assert.equal(personalizableWorks.length,3)
+  assert.deepEqual(Array.from(personalizableWorks.find(work=>work.sku==='dyane-no3-150cl').personalization.finishes),['gold','green'])
 })
+
 test('editable campaign mapping uses existing local media and no third-party brand assets or placeholders', () => {
   const media = [...storefront.hero.images, ...featuredWorks.flatMap(work => work.images), ...storefront.triptych.images,
     {src:storefront.triptych.video.src},{src:storefront.triptych.video.poster},{src:storefront.film.src},{src:storefront.film.poster}]

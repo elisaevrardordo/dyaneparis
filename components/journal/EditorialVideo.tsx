@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { JournalRatio } from '@/content/journal'
 import styles from './Journal.module.css'
-import { ArrowUpRightIcon, PauseIcon, PlayIcon } from '@/components/icons/EditorialIcons'
+import { ExpandIcon, PauseIcon, PlayIcon } from '@/components/icons/EditorialIcons'
 import { cloudinaryVideo } from '@/lib/cloudinary'
 
 type EditorialVideoProps = {
@@ -108,7 +108,7 @@ export default function EditorialVideo({
                 <button type="button" onClick={toggleMute} aria-label={muted ? copy.unmute : copy.mute}>
                     {muted ? 'MUTE' : 'SOUND'}
                 </button>
-                <button type="button" onClick={enterFullscreen} aria-label={copy.fullscreen}><ArrowUpRightIcon /></button>
+                <button type="button" onClick={enterFullscreen} aria-label={copy.fullscreen}><ExpandIcon /></button>
             </fieldset>
         </div>
     )

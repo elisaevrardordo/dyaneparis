@@ -117,6 +117,7 @@ async function reserveAndCreateCartSession(input: CartInput, config: ReturnType<
   const existing = await orderPool().query<OrderForCart>('SELECT params,session_id FROM dyane_checkout_orders WHERE id=$1', [input.attemptId])
   if (returnPath && existing.rows[0]?.session_id && !returningBuyer) throw new CheckoutError('Attempt already used', 409)
   const frozen = existing.rows[0]?.params
+  if (!frozen && returnPath && input.items.some(item => item.sku === 'dyane-no2-150cl')) throw new CheckoutError('Basil Smash reference changed; update the bag to Dyane No.3', 409)
   if (frozen && frozen.metadata?.dyane_shipping_policy !== COMPLIMENTARY_SHIPPING_POLICY) throw new CheckoutError('Delivery policy changed; start a new checkout', 409)
   if (frozen && (frozen.integration_identifier === commerceIntegration) !== Boolean(returnPath)) throw new CheckoutError('Attempt already used', 409)
   if (frozen && JSON.stringify(manualVatFromMetadata(frozen.metadata)) !== JSON.stringify(manualVat)) {

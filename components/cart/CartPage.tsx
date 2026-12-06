@@ -1,4 +1,6 @@
 'use client'
+import { signatureSkus } from '@/config/signatureCollection'
+import SeasonalBanner from '@/components/seasonal/SeasonalBanner'
 import SeasonalNotice from '@/components/seasonal/SeasonalNotice'
 import { trackCommerce } from '@/lib/analytics/client'
 import { PurchaseTracking } from '@/components/analytics/Tracking'
@@ -14,7 +16,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { localizedPath } from '@/i18n/paths'
-import { CART_STORAGE_KEY, TEO_ARTWORK_SKU, TEO_COMPOSITIONS, cartProducts, cartSubtotal, cleanCart, cartLineKey, type CartItem } from './catalog'
+import { CART_STORAGE_KEY, TEO_ARTWORK_SKU, TEO_COMPOSITIONS, cartProducts, cartSubtotal, cleanCart, restoreBrowserCart, cartLineKey, type CartItem } from './catalog'
 import s from './CartPage.module.css'
 import Footer from '@/components/Footer'
 import BrandWordmark from '@/components/BrandWordmark'
@@ -66,16 +68,16 @@ function reconcilePaidCart(order: string, paidItems: CartItem[], fallback: CartI
   if (stored === 'applied') return
 
   const cart = localStorage.getItem(CART_STORAGE_KEY)
-  const current = cart ? cleanCart(JSON.parse(cart)) : fallback
+  const current = cart ? restoreBrowserCart(JSON.parse(cart)) : fallback
   const before = JSON.stringify(current)
   let next: CartItem[]
   if (stored) {
     const previous = JSON.parse(stored) as { before: string; after: string }
     // A reload may happen between writing the cart and completing its receipt marker.
     // If the cart changed in between, preserve the current selection.
-    next = previous.before === before ? cleanCart(JSON.parse(previous.after)) : current
+    next = previous.before === before ? restoreBrowserCart(JSON.parse(previous.after)) : current
   } else {
-    const paid = new Map(paidItems.map(item => [cartLineKey(item), item.quantity]))
+    const paid = new Map(restoreBrowserCart(paidItems).map(item => [cartLineKey(item), item.quantity]))
     next = current.flatMap(item => {
       const quantity = paid.get(cartLineKey(item)) ?? 0
       if (quantity > item.quantity) return [item]
@@ -316,6 +318,7 @@ export default function CartPage({ locale, manualVatEnabled = false }: { locale:
       </Link>
       <div className={s.headerRight}><Link href={path('/contact')}>{t('Nous contacter', 'Contact us')}</Link><span role="img" aria-label={t(`${count} articles dans le panier`, `${count} items in your bag`)} className={s.bag}><Icon name="bag" /><span>{count}</span></span></div>
     </header>
+    {loaded && items.some(item => fulfillmentForSku(item.sku) === 'stock' && !item.personalization) && <SeasonalBanner locale={locale} inline />}
     <div className={s.helpBand}><aside className={s.helpBanner} aria-label={t('Besoin d’aide', 'Need help')}>
       <span className={s.helpEmblem} aria-hidden="true"><Image src="/images/brand/dyane-concierge-white-emblem.png" alt="" width={1254} height={1254} sizes="80px" /></span>
       <p>{t('Besoin d’aide ? Contactez-nous à', 'Need help? Contact us at')} <a href="mailto:conciergerie@dyaneparis.com">conciergerie@dyaneparis.com</a></p>
@@ -362,7 +365,7 @@ export default function CartPage({ locale, manualVatEnabled = false }: { locale:
               </div>
             </li>
           })}</ul>
-        </section>) : <div className={s.empty}><Icon name="bag" size={34} /><h2>{t('Votre panier attend sa première œuvre.', 'Your bag awaits its first creation.')}</h2><p>{t('Deux formats, une même rencontre entre l’art et la mixologie.', 'Two formats, one encounter between art and mixology.')}</p><Link href={path('/oeuvres')}>{t('Découvrir les créations', 'Discover the collection')} <span aria-hidden="true">↗</span></Link></div>}
+        </section>) : <div className={s.empty}><Icon name="bag" size={34} /><h2>{t('Votre panier attend sa première œuvre.', 'Your bag awaits its first creation.')}</h2><p>{t('Deux formats, une même rencontre entre l’art et la mixologie.', 'Two formats, one encounter between art and mixology.')}</p><Link href={path('/oeuvres')}>{t('Découvrir les créations', 'Discover the collection')} </Link></div>}
 
 
       </section>
@@ -419,7 +422,7 @@ export default function CartPage({ locale, manualVatEnabled = false }: { locale:
         </details>}
         {loaded && <section className={`${s.additions} ${items.length ? s.afterGifting : ''}`} aria-label={t('Choisir un format', 'Choose a size')}>
           <p>{t(items.length ? 'Compléter votre sélection' : 'Choisir votre format', items.length ? 'Complete your selection' : 'Choose your size')}</p>
-          <div>{cartProducts.filter(p => !items.some(i => i.sku === p.sku)).map(p => p.sku === TEO_ARTWORK_SKU
+          <div>{cartProducts.filter(p => signatureSkus.includes(p.sku) && !items.some(i => i.sku === p.sku)).map(p => p.sku === TEO_ARTWORK_SKU
             ? <Link key={p.sku} href={path(p.href)} className={s.chooseComposition}>{p.name} · {p.format}<span>{money(p.amount)}</span><Icon name="arrow" size={16} /></Link>
             : <button key={p.sku} type="button" onClick={() => add(p.sku)} disabled={locked || adding}>{p.name} · {p.format}<span>{money(p.amount)}</span><Icon name="plus" size={16} /></button>)}</div>
         </section>}

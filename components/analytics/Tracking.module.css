@@ -98,3 +98,22 @@
 @media (prefers-reduced-motion: reduce) {
   .button, .switchTrack, .switchTrack::after { transition: none; }
 }
+
+/* Compact consent notice, equal acceptance and refusal controls. */
+.dialog{font-size:14px;color:#444;border-radius:0;max-height:calc(100dvh - 48px)}
+.notice{width:640px}.noticeContent{padding:30px 34px}.noticeBrand{width:155px;margin:0 auto 26px;color:#111}
+.noticeCopy{font-size:14px;line-height:1.55}.noticeCopy p{margin:0 0 16px}
+.noticeActions{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:24px}
+.button{min-height:44px;font-size:12px;padding:10px 12px;border-radius:0}
+.preferences{width:660px}.preferenceLayout{height:min(740px,calc(100dvh - 64px))}
+.header{padding:20px 28px}.wordmark{width:155px}.close{flex-basis:44px;width:44px;height:44px;border-radius:0}
+.scroll{padding:26px 28px}.title{font-size:18px;margin-bottom:24px}.sectionTitle{font-size:17px}
+.category{padding:22px 0 12px}.categoryHeading{margin-bottom:10px}.categoryHeading h4{font-size:14px}
+.alwaysActive,.details p{font-size:12px}.footer{padding:14px 20px;gap:12px}
+.footer .button,.footer .button:last-child{min-width:0;flex:1}
+@media(max-width:600px){.notice{max-width:calc(100vw - 32px)}.noticeContent{padding:24px 20px}.noticeBrand{width:135px;margin-bottom:22px}.noticeCopy{font-size:13px}.noticeActions{grid-template-columns:1fr;gap:8px;margin-top:20px}.button{font-size:12px;min-height:44px}.preferenceLayout{height:min(700px,calc(100dvh - 48px))}.scroll{padding:22px 20px}.header{padding:16px 20px}.title{font-size:17px}.sectionTitle{font-size:16px}}
+
+.cookieLogo{display:block;width:auto;height:70px;max-width:100%;object-fit:contain;filter:invert(1)}
+.noticeBrand{width:100%;display:flex;justify-content:center;margin-bottom:22px}
+.wordmark{width:120px}.header .cookieLogo{height:54px}
+@media(max-width:600px){.noticeBrand{width:100%;margin-bottom:20px}.cookieLogo{height:64px}.preferenceLayout{height:min(640px,76dvh)}}

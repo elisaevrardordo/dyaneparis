@@ -3,7 +3,7 @@ import { isDeliveryCountry, isDeliveryPostcode, shippingAmount, recordedShipping
 
 export type ManualVatRates = Record<DeliveryCountry, string>
 
-const cocktailSkus = new Set(['dyane-sculpture-25cl', 'dyane-sculpture-150cl', 'dyane-no2-25cl', 'dyane-no2-150cl'])
+const cocktailSkus = new Set(['dyane-sculpture-25cl', 'dyane-sculpture-150cl', 'dyane-no2-25cl', 'dyane-no2-150cl', 'dyane-no2-moscow-mule-150cl', 'dyane-no3-150cl'])
 export const isManualVatCocktail = (sku: string) => cocktailSkus.has(sku)
 
 export function manualVatRates(fr: unknown, mc: unknown): ManualVatRates | undefined {

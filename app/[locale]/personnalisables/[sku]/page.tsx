@@ -7,7 +7,7 @@ import PersonalizableProduct from '@/components/personalization/PersonalizablePr
 import { breadcrumbJsonLd, buildPageMetadata, seoImages, serializeJsonLd } from '@/lib/seo'
 import { shopMode } from '@/lib/stripe/config'
 
-export function generateStaticParams() { return ['fr', 'en'].flatMap(locale => [...personalizableWorks.filter(p => p.personalization.enabled).map(p => ({ locale, sku: p.sku })), { locale, sku: 'dyane-no2' }]) }
+export function generateStaticParams() { return ['fr', 'en'].flatMap(locale => [...personalizableWorks.filter(p => p.personalization.enabled).map(p => ({ locale, sku: p.sku })), ...['dyane-no2','dyane-no2-150cl','dyane-no2-25cl','dyane-sculpture-25cl'].map(sku => ({locale,sku}))]) }
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; sku: string }> }): Promise<Metadata> {
   const { locale, sku } = await params
   const product = personalizableWorks.find(p => p.sku === (sku === 'dyane-no2' ? 'dyane-no2-150cl' : sku) && p.personalization.enabled)
@@ -16,6 +16,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 export default async function Page({ params }: { params: Promise<{ locale: string; sku: string }> }) {
   const { locale, sku } = await params
+  if (['dyane-no2','dyane-no2-150cl','dyane-no2-25cl'].includes(sku)) permanentRedirect((locale === 'en' ? '/en' : '') + '/personnalisables/dyane-no3-150cl')
+  if (sku === 'dyane-sculpture-25cl') permanentRedirect((locale === 'en' ? '/en' : '') + '/personnalisables/dyane-sculpture-150cl')
   const product = personalizableWorks.find(p => p.sku === (sku === 'dyane-no2' ? 'dyane-no2-150cl' : sku) && p.personalization.enabled)
   if (!product) notFound()
   if (sku === 'dyane-no2') permanentRedirect(`${locale === 'en' ? '/en' : ''}/personnalisables/dyane-no2-150cl`)

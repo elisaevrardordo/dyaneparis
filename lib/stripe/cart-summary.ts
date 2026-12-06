@@ -1,3 +1,4 @@
+import { previewInventory } from './previewInventory'
 import 'server-only'
 import { cartProducts, cartSubtotal, type CartItem } from '@/components/cart/catalog'
 import { shippingAmount } from '@/lib/shipping'
@@ -12,8 +13,16 @@ export async function cartSummary(items: CartItem[], commerce = false) {
   const subtotal = cartSubtotal(items)
   const shipping = shippingAmount(subtotal)
   const result: { subtotal: number; shipping: number; total: number; tax: null;
-    checkoutAvailable: boolean; stockVerified: boolean; limits: Record<string, number>; mode?: 'test' | 'live'; deliveryEstimates?: { FR: string | null; MC: string | null } } = {
+    checkoutAvailable: boolean; stockVerified: boolean; limits: Record<string, number>; mode?: 'test' | 'live'; previewOnly?: boolean; deliveryEstimates?: { FR: string | null; MC: string | null } } = {
     subtotal, shipping, total: subtotal + shipping, tax: null, checkoutAvailable: false, stockVerified: false, limits: {},
+  }
+  const declared = commerce && !orderDatabaseUrl() ? previewInventory() : null
+  if (declared) {
+    result.previewOnly = true
+    result.mode = 'test'
+    for (const item of items) result.limits[item.sku] = Math.min(5, declared[item.sku] ?? 0)
+    // An isolated preview can show the confirmed collection, never a successful Stripe check.
+    return result
   }
   const fulfillment = commerce ? fulfillmentForSku(items[0].sku) : undefined
   if (commerce) result.mode = isProductionDeployment() ? 'live' : 'test'

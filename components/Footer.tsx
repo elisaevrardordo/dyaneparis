@@ -19,7 +19,8 @@ export default function Footer() {
     { title: t('Nos Créations', 'Our Creations'), links: [
       { label: t('Toutes les créations', 'All creations'), href: '/oeuvres' },
       { label: 'Dyane No.1', href: '/oeuvres/dyane-no1-pornstar-martini' },
-      { label: 'Dyane No.2', href: '/oeuvres/dyane-no2-basil-smash' },
+      { label: 'Dyane No.2', href: '/sculptures/dyane-no2-moscow-mule-150cl' },
+      { label: 'Dyane No.3', href: '/sculptures/dyane-no3-basil-smash-150cl' },
       { label: t('Éditions limitées & Collaborations', 'Limited editions & Collaborations'), href: '/oeuvres/bouteille-signee-teokaykay' },
       { label: t('Œuvres sur commande', 'Bespoke works'), href: '/oeuvre-sur-commande' },
     ] },

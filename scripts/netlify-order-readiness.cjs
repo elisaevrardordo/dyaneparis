@@ -92,8 +92,8 @@ async function verifyStripe(env, apply) {
 function migrations() {
   const folder = join(__dirname, '..', 'database', 'stripe')
   const filenames = readdirSync(folder).filter(name => /^\d{3}_[a-z0-9_]+\.sql$/.test(name)).sort()
-  check(filenames.length === 13 && filenames.every((name, index) => Number(name.slice(0, 3)) === index + 1),
-    'Expected 13 ordered checkout migrations.')
+  check(filenames.length === 14 && filenames.every((name, index) => Number(name.slice(0, 3)) === index + 1),
+    'Expected 14 ordered checkout migrations.')
   return filenames.map(name => {
     const sql = readFileSync(join(folder, name), 'utf8').trimEnd()
     const start = /^(\s*(?:--[^\n]*\n\s*)*)BEGIN;\s*/

@@ -106,7 +106,7 @@ export default function PersonalizationDrawer({ product, locale, open, onClose, 
   return createPortal(<dialog ref={dialog} className={`${s.drawer} ${cartFontVariables}`} aria-labelledby={`personalization-${product.sku}`} onCancel={event => { event.preventDefault(); onClose() }}>
     <div className={s.drawerContent}>
       <header className={s.drawerHeader}>
-        <h2 id={`personalization-${product.sku}`}>{en ? 'PERSONALISE' : 'PERSONNALISER'}</h2>
+        <h2 id={`personalization-${product.sku}`}>{en ? 'Personalise' : 'Personnaliser'}</h2>
         <button ref={close} type="button" className={s.close} onClick={onClose} aria-label={en ? 'Close personalisation' : 'Fermer la personnalisation'}><span /></button>
       </header>
       <form onSubmit={addToBag} className={s.drawerForm}>
@@ -151,7 +151,7 @@ export function PersonalizeButton({ sku, locale, className, composition, label, 
   const product = personalizableWorks.find(item => item.sku === sku)
   if (!product?.personalization.enabled) return null
   return <>
-    <button type="button" className={className || s.outline} onClick={() => setOpen(true)} aria-haspopup="dialog">{label ?? (locale === 'en' ? 'PERSONALISE' : 'PERSONNALISER')}</button>
+    <button type="button" className={className || s.outline} onClick={() => setOpen(true)} aria-haspopup="dialog">{label ?? (locale === 'en' ? 'Personalise' : 'Personnaliser')}</button>
     <PersonalizationDrawer key={product.sku} product={composition ? { ...product, format: `${product.format} · ${composition}` } : product} locale={locale} open={open} onClose={() => setOpen(false)} showPreorderTerms={showPreorderTerms} conciergeOnly={conciergeOnly} />
   </>
 }

@@ -19,8 +19,8 @@ function IconBase({ className, children }: IconProps & { children: React.ReactNo
   )
 }
 
-export function ArrowUpRightIcon(props: IconProps) {
-  return <IconBase {...props}><path d="M4 12 12 4M6 4h6v6" /></IconBase>
+export function ExpandIcon(props: IconProps) {
+  return <IconBase {...props}><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></IconBase>
 }
 
 export function ArrowRightIcon(props: IconProps) {

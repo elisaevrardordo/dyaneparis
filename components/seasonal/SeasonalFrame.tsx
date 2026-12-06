@@ -10,7 +10,7 @@ import s from './Seasonal.module.css'
 
 export default function SeasonalFrame({ locale, route, children }: { locale: 'fr' | 'en'; route: string; children: ReactNode }) {
   const { items, loaded } = useCart()
-  const excluded = /^\/personnalisables\/[^/]+\/?$/.test(route) || /\/sculptures\/.*-25cl\/?$/.test(route) || (route === '/panier' && (!loaded || (items.length > 0 && items.every(item => fulfillmentForSku(item.sku) === 'preorder' || Boolean(item.personalization)))))
+  const excluded = route === '/panier' || /^\/personnalisables\/[^/]+\/?$/.test(route) || /\/sculptures\/.*-25cl\/?$/.test(route) || (route === '/panier' && (!loaded || (items.length > 0 && items.every(item => fulfillmentForSku(item.sku) === 'preorder' || Boolean(item.personalization)))))
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
     const refresh = () => {

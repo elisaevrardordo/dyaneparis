@@ -1,18 +1,18 @@
-// Central campaign settings. Paris offset is explicit: 18 December is included.
+// Central campaign settings. Paris offset is explicit: 16 December is included.
 // Changing these settings never closes checkout or changes product availability.
 export const christmas2026 = {
   id: 'christmas-2026',
   enabled: true,
   startsAt: '2026-12-01T00:00:00+01:00',
-  endsAt: '2026-12-18T23:59:59.999+01:00',
+  endsAt: '2026-12-16T23:59:59.999+01:00',
   timeZone: 'Europe/Paris',
   href: '/cadeaux-noel-cocktails-luxe',
   fr: {
-    banner: 'Pour Noël, commandez avant le 18 décembre. La livraison express est offerte.',
+    banner: 'Pour Noël, commandez avant le 16 décembre. La livraison express est offerte.',
     scope: 'Pièces en stock non personnalisées · France métropolitaine et Monaco.',
   },
   en: {
-    banner: 'For Christmas, order before 18 December. Express delivery is complimentary.',
+    banner: 'For Christmas, order before 16 December. Express delivery is complimentary.',
     scope: 'Non-personalised, in-stock sculptures · Metropolitan France and Monaco.',
   },
 } as const

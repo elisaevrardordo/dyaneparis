@@ -16,3 +16,7 @@
   .status,.notice,.personalization p,.details p{font-size:13px;line-height:1.65;color:#555}
   .details summary{font-size:12px;min-height:44px;display:flex;align-items:center}
 }
+
+.showcasePage :is(a,button,summary){font-family:var(--font-cart-sans),Arial,sans-serif!important}
+
+.showcasePage p{font-family:var(--font-cart-sans),Arial,sans-serif!important;line-height:1.65!important}

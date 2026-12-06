@@ -2,7 +2,7 @@ import Link from 'next/link'
 import CollectionChapters from '@/components/collection/CollectionChapters'
 import EditorialImage from '@/components/editorial/EditorialImage'
 import EditorialEmblem from '@/components/editorial/EditorialEmblem'
-import { sculpturePages, storefront } from '@/content/storefront'
+import { featuredWorks, storefront } from '@/content/storefront'
 import { fulfillmentForSku } from '@/lib/orders/fulfillment'
 import { localizedPath } from '@/i18n/paths'
 import LuxuryProductCard from './LuxuryProductCard'
@@ -15,7 +15,7 @@ import s from './Storefront.module.css'
 export default function StorefrontHome({ locale }: { locale: 'fr' | 'en' }) {
   const en = locale === 'en'
   const universe = storefront.universe[locale]
-  const works = [...sculpturePages].sort((a, b) => Number(fulfillmentForSku(a.sku || '') === 'preorder') - Number(fulfillmentForSku(b.sku || '') === 'preorder'))
+  const works = [...featuredWorks].sort((a, b) => Number(fulfillmentForSku(a.sku || '') === 'preorder') - Number(fulfillmentForSku(b.sku || '') === 'preorder'))
   const sections = {
     hero: (
       <section className={s.hero} data-page-hero data-scroll-section data-header-foreground={storefront.hero.foreground} aria-label={en ? 'The world of Dyane Paris' : 'L’univers Dyane Paris'}>
@@ -29,7 +29,7 @@ export default function StorefrontHome({ locale }: { locale: 'fr' | 'en' }) {
               {photoIndex === 0 && <>
                 <span className={s.heroDescription}>{en ? 'French ready-to-serve cocktails, in hand-painted porcelain sculptures.' : 'Cocktails français prêts à servir, dans des sculptures en porcelaine peintes à la main.'}</span>
                 <span className={s.heroService}>{en ? 'Complimentary delivery in France and Monaco.' : 'Livraison offerte en France et à Monaco.'}</span>
-                <span className={s.heroCta}>{en ? 'Discover the creations' : 'Découvrir les créations'} <span aria-hidden="true">↗</span></span>
+                <span className={s.heroCta}>{en ? 'Discover the creations' : 'Découvrir les créations'} </span>
               </>}
             </span>
           </Link>
@@ -38,7 +38,7 @@ export default function StorefrontHome({ locale }: { locale: 'fr' | 'en' }) {
     ),
     chapters: (
       <div data-scroll-section data-header-foreground="black">
-        <CollectionChapters locale={locale} ids={['no1', 'no2']} naturalScroll />
+        <CollectionChapters locale={locale} ids={['no1', 'no2', 'no3']} naturalScroll />
       </div>
     ),
     products: (

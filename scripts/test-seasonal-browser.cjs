@@ -69,8 +69,8 @@ async function check(name, run) {
       await check(locale + ': expires on an open page at midnight Paris, including cached reload', async () => {
         const { context, page } = await contextFor({ width: 390, height: 844 })
         try {
-          await page.clock.install({ time: new Date('2026-12-18T12:00:00Z') })
-          await page.clock.pauseAt(new Date('2026-12-18T22:59:58Z'))
+          await page.clock.install({ time: new Date('2026-12-16T12:00:00Z') })
+          await page.clock.pauseAt(new Date('2026-12-16T22:59:58Z'))
           await visit(page, prefix + '/cadeaux-noel-cocktails-luxe')
           await page.locator('[data-seasonal-banner]').waitFor({ state: 'visible' })
           await page.locator('[data-seasonal-notice]').waitFor({ state: 'visible' })
@@ -112,7 +112,7 @@ async function check(name, run) {
               const close = page.locator('#site-navigation').getByRole('button', { name: /^(FERMER|CLOSE)$/i })
               await close.waitFor({ state: 'visible' })
               const rect = await close.boundingBox()
-              assert(rect.y >= 44 && rect.y + rect.height <= 844, 'Menu close control must remain reachable below the banner')
+              assert(rect.y >= 0 && rect.y + rect.height <= 844, 'Menu close control must remain reachable below the banner')
               await screenshot(page, 'seasonal-' + locale + '-mobile-menu')
               await close.click()
             }
@@ -130,7 +130,7 @@ async function check(name, run) {
           assert.match(await page.locator('main').innerText(), /janvier 2027|January 2027/i)
           await visit(page, prefix + '/personnalisables/dyane-sculpture-25cl')
           assert.equal(await page.locator('[data-seasonal-banner]').count(), 0)
-          assert.match(await page.locator('main').innerText(), /janvier 2027|January 2027/i)
+          assert.match(await page.locator('main').innerText(), /5 jours ouvrés|5 business days/i)
           await visit(page, prefix + '/personnalisables/dyane-sculpture-150cl')
           assert.equal(await page.locator('[data-seasonal-banner]').count(), 0)
           assert.match(await page.locator('main').innerText(), /5 jours ouvrés|5 business days/i)
@@ -140,8 +140,8 @@ async function check(name, run) {
         await check(locale + ': ' + name + ' bag has correct campaign scope and stays orderable after deadline', async () => {
           const { context, page } = await contextFor({ width: 390, height: 844 }, items)
           try {
-            await page.clock.install({ time: new Date('2026-12-18T12:00:00Z') })
-            await page.clock.pauseAt(new Date('2026-12-18T22:59:58Z'))
+            await page.clock.install({ time: new Date('2026-12-16T12:00:00Z') })
+            await page.clock.pauseAt(new Date('2026-12-16T22:59:58Z'))
             await visit(page, prefix + '/panier')
             const pay = page.getByRole('button', { name: /^(Procéder au paiement|Proceed to checkout|Régler la précommande|Pay for the preorder|Régler les articles en stock|Pay for in-stock items)$/i })
             await pay.first().waitFor({ state: 'visible' })

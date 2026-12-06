@@ -8,7 +8,7 @@ import { localizedPath } from '@/i18n/paths'
 import { fulfillmentForSku } from '@/lib/orders/fulfillment'
 import s from './Storefront.module.css'
 
-const cocktailNames = { no1: 'Pornstar Martini', no2: 'Basil Smash' }
+const cocktailNames = { no1: 'Pornstar Martini', no2: 'Moscow Mule', no3: 'Basil Smash' }
 
 export default function LuxuryProductCard({ work, locale }: { work: FeaturedWork; locale: 'fr' | 'en' }) {
   const [index, setIndex] = useState(0)
@@ -23,7 +23,7 @@ export default function LuxuryProductCard({ work, locale }: { work: FeaturedWork
 
   return <article className={s.card} data-product-card={work.id}>
     <Link className={s.cardLink} href={localizedPath(locale, work.href)} aria-label={`${productLabel} - ${price}`}>
-      {work.images.map((photo, photoIndex) => <EditorialImage key={photo.src} className={s.cardImage} src={photo.src} alt={photoIndex === index ? photo.alt : ''} aria-hidden={photoIndex !== index} fill sizes="(max-width: 350px) 100vw, (max-width: 1050px) 50vw, 25vw" style={{ objectPosition: photo.position, opacity: photoIndex === index ? 1 : 0 }} />)}
+      {work.images.map((photo, photoIndex) => <EditorialImage key={photo.src} className={s.cardImage} src={photo.src} alt={photoIndex === index ? photo.alt : ''} aria-hidden={photoIndex !== index} fill sizes="(max-width: 350px) 100vw, (max-width: 1050px) 50vw, 33vw" style={{ objectPosition: photo.position, opacity: photoIndex === index ? 1 : 0 }} />)}
       <span className={s.cardLabels} data-tone={activePhoto?.labelTone}>
         <span>{work.badges.includes('personalizable') && (en ? 'Personalisable' : 'Personnalisable')}</span>
         {cocktail && <span className={s.cardCocktail}>{cocktail}</span>}

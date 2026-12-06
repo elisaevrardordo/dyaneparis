@@ -1,4 +1,5 @@
 'use client'
+import { signatureProduct, allergenDeclaration } from '@/config/signatureCollection'
 import SeasonalNotice from '@/components/seasonal/SeasonalNotice'
 import { ProductTracking } from '@/components/analytics/Tracking'
 import { formatPrice } from '@/lib/formatPrice'
@@ -29,7 +30,9 @@ export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCart
   const fulfillment = sku ? fulfillmentForSku(sku) : 'stock'
   const preorder = fulfillment === 'preorder'
   const format = work.format || product?.format || ''
-  const no2 = work.collection === 'no2'
+  const signature = signatureProduct(sku)
+  const no2 = signature?.number === 3 || (!signature && work.collection === 'no2')
+  const moscow = signature?.number === 2
   const cart = useCart()
   const [estimate, setEstimate] = useState<string | null>(null)
   const [limit, setLimit] = useState<number | null>(initialAvailability === 'InStock' ? 1 : initialAvailability === 'OutOfStock' ? 0 : null)
@@ -40,7 +43,7 @@ export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCart
   const delivery = shopDeliveryTerms(locale, fulfillment, canPurchase)
   const stockStatus = limit === null
     ? t('Disponibilité à confirmer auprès de la Conciergerie.', 'Contact the Concierge to confirm availability.')
-    : limit > 0 ? null : t('Indisponible.', 'Unavailable.')
+    : limit > 0 ? t('Disponible.', 'In stock.') : t('Indisponible.', 'Unavailable.')
   const availabilityNotice = canPurchase ? stockStatus : t(
     'Disponible auprès de la Conciergerie. Livraison offerte en France métropolitaine et à Monaco.',
     'Available through the Concierge. Complimentary delivery in metropolitan France and Monaco.',
@@ -50,12 +53,13 @@ export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCart
     const controller = new AbortController()
     void fetch('/api/stripe/cart-summary', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items: [{ sku, quantity: 1 }], flow: 'commerce' }), signal: controller.signal })
-      .then(async response => { if (!response.ok) return; const result = await response.json(); if (!controller.signal.aborted && result.stockVerified && Number.isInteger(result.limits?.[sku])) { setLimit(result.limits[sku]); setEstimate(result.deliveryEstimates?.FR || null) } }).catch(() => {})
+      .then(async response => { if (!response.ok) return; const result = await response.json(); if (!controller.signal.aborted && (result.stockVerified || result.previewOnly) && Number.isInteger(result.limits?.[sku])) { setLimit(result.limits[sku]); setEstimate(result.deliveryEstimates?.FR || null) } }).catch(() => {})
     return () => controller.abort()
   }, [sku, canPurchase])
   const workSlug = no2 ? 'dyane-no2-basil-smash' : 'dyane-no1-pornstar-martini'
   const contextImage = work.appendCollectionPhoto ? produits[workSlug].images[1] : undefined
-  const video = productVideos[workSlug]
+  const sourceVideo = moscow ? undefined : productVideos[workSlug]
+  const video = sourceVideo && signature?.number === 3 ? { ...sourceVideo, caption: { fr: 'Jérémy Bacquet servant Dyane No.3', en: 'Jérémy Bacquet serving Dyane No.3' } } : sourceVideo
   const photos = [
     ...work.images.map(photo => ({ ...photo, type: 'image' as const })),
     ...(contextImage ? [{ src: contextImage, type: 'image' as const, alt: `${t('Ambiance de la collection', 'Collection setting')} ${work.title}` }] : []),
@@ -65,8 +69,8 @@ export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCart
   return <main className={`theme-page ${s.showcasePage}`} data-sculpture-product={sku || work.enquirySku}>
     {sku && <ProductTracking sku={sku} />}
     <ProductShowcase items={photos} locale={locale} title={work.title}>
-        <h1>{work.title}<span className="sr-only"> — {no2 ? 'Basil Smash' : 'Pornstar Martini'}, {format}, {t('cocktail en sculpture de porcelaine', 'cocktail in a porcelain sculpture')}</span></h1>
-        <p className={showcase.subtitle}>{no2 ? 'Basil Smash' : t('Inspiré du Pornstar Martini, 24 % vol.', 'Inspired by the Pornstar Martini, 24% vol.')} · {format}</p>
+        <h1>{work.title}<span className="sr-only"> — {moscow ? 'Moscow Mule' : no2 ? 'Basil Smash' : 'Pornstar Martini'}, {format}, {t('cocktail en sculpture de porcelaine', 'cocktail in a porcelain sculpture')}</span></h1>
+        <p className={showcase.subtitle}>{moscow ? 'Moscow Mule · 25 % vol.' : no2 ? 'Basil Smash · 21 % vol.' : t('Inspiré du Pornstar Martini, 24 % vol.', 'Inspired by the Pornstar Martini, 24% vol.')} · {format}</p>
         <section id="creation-commande" className={showcase.formatPurchase} aria-label={t('Votre création', 'Your creation')}>
           {sandboxCartEnabled && <p className={s.notice}>{t('SANDBOX · AUCUN ACHAT RÉEL', 'SANDBOX · NO REAL PURCHASE')}</p>}
           <p className={showcase.formatPrice}>{product ? <>{formatPrice(product.amount, locale)}</> : t('Sur demande', 'On request')}</p>
@@ -86,19 +90,22 @@ export default function ShopProduct({ work, locale, sandboxCartEnabled, liveCart
             sku={sku || work.enquirySku || ''}
             locale={locale}
             className={showcase.personalizeButton}
-            label={t('personnaliser', 'personalise')}
+            label={t('Personnaliser', 'Personalise')}
             showPreorderTerms={preorder}
             conciergeOnly={!canPurchase}
           />
         </section>
         {canPurchase && product && <Link className={showcase.privateOrder} href={path('/contact')}>{t('Passer une commande privée', 'Place a private order')}</Link>}
         {!preorder && availabilityNotice && <p className={s.status}>{availabilityNotice}</p>}
-        {sandboxCartEnabled && <p className={s.notice}>{t('Aperçu de test. Aucun paiement réel. Les informations réglementaires du format seront confirmées avant l’ouverture des ventes.', 'Test preview. No real payment. Regulatory information for this size will be confirmed before sales open.')}</p>}
+        {sandboxCartEnabled && <p className={s.notice}>{t('Aperçu de test. Aucun paiement réel. Paiement en environnement de test uniquement.', 'Test preview. No real payment. Payment in test environment only.')}</p>}
         <section className={s.personalization}><h2>{t('PERSONNALISER VOTRE DYANE', 'PERSONALISE YOUR DYANE')}</h2><p>{no2 ? t('Vos initiales, jusqu’à trois lettres. Finition dorée ou verte, sans supplément.', 'Your initials, up to three letters. Gold or green finish, included.') : t('Vos initiales, jusqu’à trois lettres. Finition dorée ou rouge, sans supplément.', 'Your initials, up to three letters. Gold or red finish, included.')}</p><p>{personalizationNotice(locale)}</p></section>
         <div className={s.intro}><strong>{t('UNE CRÉATION À DÉGUSTER. UNE SCULPTURE À CONSERVER.', 'A CREATION TO TASTE. A SCULPTURE TO KEEP.')}</strong><p>{t('Chaque œuvre liquide associe une composition de mixologie à une sculpture en porcelaine peinte à la main. Une rencontre entre le geste, la matière et le goût.', 'Each liquid work brings together a mixology composition and a hand-painted porcelain sculpture. A meeting of gesture, material and taste.')}</p></div>
         <div className={s.details}>
-          <details><summary>{t('COMPOSITION & INFORMATIONS ALIMENTAIRES', 'COMPOSITION & FOOD INFORMATION')}</summary><p>{no2 ? t('Gin, sirop maison de basilic et yuzu, liqueur de sureau sauvage, sour maison. Déclaration des allergènes : à confirmer auprès de la Conciergerie.', 'Gin, house-made basil and yuzu syrup, wild elderflower liqueur, house-made sour. Contact the Concierge for the allergen declaration.') : t('Vodka artisanale française, vanille Madagascar Bourbon Gold, purée de fruit de la passion, touche de framboise sauvage et jus de citron biologique. Composition issue du catalogue Dyane No.1.\n24 % vol. Déclaration des allergènes : à obtenir auprès de la Conciergerie avant commande.', 'French craft vodka, Madagascar Bourbon Gold vanilla, passion-fruit purée, a touch of wild raspberry and organic lemon juice. Composition from the Dyane No.1 catalogue.\n24% vol. Contact the Concierge for the allergen declaration before ordering.')}</p></details>
-          <details><summary>{t('LA PORCELAINE & LE SAVOIR-FAIRE', 'PORCELAIN & CRAFT')}</summary><p>{t('Sculpture en porcelaine peinte à la main. Composition de mixologie embouteillée en France, dans la région d’Avignon.\nContenance : ', 'Hand-painted porcelain sculpture. Mixology composition bottled in the Avignon region of France.\nVolume: ')}{format}{t('. Dimensions et poids de ce format : à confirmer avec la Maison.', '. Dimensions and weight for this size: confirm with the House.')}</p></details>
+          <details><summary>{t('COMPOSITION & INFORMATIONS ALIMENTAIRES', 'COMPOSITION & FOOD INFORMATION')}</summary>
+            <p>{moscow ? t('Composition de mixologie inspirée du Moscow Mule. 25 % vol.', 'A mixology composition inspired by the Moscow Mule. 25% vol.') : no2 ? t('Gin, sirop maison de basilic et yuzu, liqueur de sureau sauvage, sour maison. 21 % vol.', 'Gin, house-made basil and yuzu syrup, wild elderflower liqueur, house-made sour. 21% vol.') : t('Vodka artisanale française, vanille Madagascar Bourbon Gold, purée de fruit de la passion, touche de framboise sauvage et jus de citron biologique. 24 % vol.', 'French craft vodka, Madagascar Bourbon Gold vanilla, passion-fruit purée, a touch of wild raspberry and organic lemon juice. 24% vol.')}</p>
+            <p>{allergenDeclaration[locale]}</p>
+          </details>
+          <details><summary>{t('LA PORCELAINE & LE SAVOIR-FAIRE', 'PORCELAIN & CRAFT')}</summary><p>{t('Sculpture en porcelaine peinte à la main. Composition de mixologie embouteillée en France, dans la région d’Avignon.\nContenance : ', 'Hand-painted porcelain sculpture. Mixology composition bottled in the Avignon region of France.\nVolume: ')}{format}{t('. ', '. ')}</p></details>
           <details><summary>{t('CONSERVATION & DÉGUSTATION', 'STORAGE & SERVING')}</summary><p>{t('Consultez les indications de conservation et d’utilisation figurant sur votre flacon. Pour les conditions avant et après ouverture de ce format, contactez la Conciergerie.', 'Refer to the storage and use instructions on your bottle. Contact the Concierge for storage conditions before and after opening for this size.')}</p></details>
           <details><summary>{t('LIVRAISON, RETOURS & CONTACT', 'DELIVERY, RETURNS & CONTACT')}</summary><p>{delivery}</p><Link href={path('/cgv')}>{t('Consulter les conditions de vente', 'Read terms of sale')}</Link><p><a href="mailto:conciergerie@dyaneparis.com">conciergerie@dyaneparis.com</a></p></details>
         </div>

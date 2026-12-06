@@ -238,3 +238,5 @@
 @media(max-width:600px){.heroTile{height:68svh;min-height:520px}.heroTile+.heroTile{height:48svh;min-height:360px}.heroTitle{font-size:25px}}
 
 .heroService{font:300 12px/1.5 var(--font-cart-sans),sans-serif;margin-top:4px}
+
+@media(min-width:1051px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

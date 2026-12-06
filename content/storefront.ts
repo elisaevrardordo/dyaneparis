@@ -1,3 +1,4 @@
+import { signatureCollection } from '@/config/signatureCollection'
 import { cartProducts, TEO_ARTWORK_AMOUNT } from '@/components/cart/catalog'
 import { no1CocktailPhoto, no2CocktailPhoto } from '@/content/productGalleryPhotos'
 import { homeUniverse } from '@/content/home'
@@ -10,7 +11,7 @@ type ProductCardImage = StorefrontImage & {
 
 export type FeaturedWork = {
   id: string; title: string; subtitle: string; href: string; sku?: string;
-  format?: string; collection?: 'no1' | 'no2'; enquirySku?: string; amount?: number;
+  format?: string; collection?: 'no1' | 'no2' | 'no3'; enquirySku?: string; amount?: number;
   badges: ('personalizable' | 'limited')[]; images: ProductCardImage[];
   appendCollectionPhoto?: boolean;
   variants: { label: string; colour: string; href: string }[]
@@ -30,7 +31,7 @@ const sculpturePhoto = {
 
 // Editorial selection only. Prices, quantity limits and Checkout SKUs come from the existing cart catalogue.
 // Separate product pages fix the size. Only confirmed Checkout SKUs can be added to the bag.
-export const featuredWorks: FeaturedWork[] = [
+const legacyWorks: FeaturedWork[] = [
   { id: 'no1-25cl', title: 'Dyane No.1', subtitle: 'Inspiré du Pornstar Martini, 24 % vol. · 25 cl', format: '25 cl', collection: 'no1', sku: 'dyane-sculpture-25cl',
     href: '/sculptures/dyane-no1-pornstar-martini-25cl', badges: ['personalizable'],
     images: [
@@ -66,6 +67,14 @@ export const featuredWorks: FeaturedWork[] = [
       { ...image('/images/officielles/collections/dyane-paris-teo-kaykay-detail-edition-artistique.jpg', 'Détail peint de l’édition Teo for Dyane'), labelTone: 'light', infoTone: 'light' },
     ], variants: [] },
 ]
+
+export const featuredWorks: FeaturedWork[] = signatureCollection.map(product => ({
+  id: 'signature-no' + product.number, title: product.name, subtitle: product.cocktail + ' · 1,5 L',
+  format: '1,5 L', collection: ('no' + product.number) as 'no1' | 'no2' | 'no3',
+  sku: product.sku, href: '/sculptures/' + product.slug, badges: ['personalizable'],
+  images: [{ ...image(product.image, product.name + ' ' + product.cocktail), labelTone: 'light' }, { ...image(product.back, product.name + ', vue du dos'), labelTone: 'light' }],
+  variants: [],
+}))
 
 export const storefront = {
   // Change media, order and crop here. No binary placeholders or third-party brand assets.
@@ -125,4 +134,4 @@ export const storefront = {
 export function featuredPrice(work: FeaturedWork): number | null {
   return cartProducts.find(product => product.sku === work.sku)?.amount ?? work.amount ?? null
 }
-export const sculpturePages = featuredWorks.filter(work => work.href.startsWith('/sculptures/'))
+export const sculpturePages = [...featuredWorks, ...legacyWorks.filter(work => work.href.startsWith('/sculptures/') && !featuredWorks.some(current => current.href === work.href))]
