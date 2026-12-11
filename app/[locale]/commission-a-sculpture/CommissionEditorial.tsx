@@ -1,3 +1,4 @@
+import { shippingDeliveryDescription } from '@/lib/shipping'
 import Link from 'next/link'
 import EditorialImage from '@/components/editorial/EditorialImage'
 import { localizedPath } from '@/i18n/paths'
@@ -14,7 +15,7 @@ export default function CommissionEditorial({ locale }: { locale: string }) {
         bespokeTitle: 'A BESPOKE CREATION',
         bespoke: 'Each Dyane Paris sculpture begins with a dialogue with the Maison. Made to order, it can be personalized by hand by one of our collaborating artists, giving rise to a singular piece at the meeting of porcelain and contemporary art.',
         deliveryTitle: 'DELIVERY',
-        delivery: 'Delivery in France within 72 hours and internationally within one week for completed and available sculptures, from confirmation of the order. Personalized creations may require additional time.',
+        delivery: shippingDeliveryDescription('en', false) + ' For completed, available sculptures delivered in metropolitan France or Monaco. The Concierge confirms the schedule for bespoke creations before ordering.',
         contactCta: 'PLACE A PRIVATE ORDER',
         contactLabel: 'Contact the Dyane Paris Concierge',
     } : {
@@ -25,7 +26,7 @@ export default function CommissionEditorial({ locale }: { locale: string }) {
         bespokeTitle: 'UNE CRÉATION SUR MESURE',
         bespoke: "Chaque sculpture Dyane Paris naît d'un dialogue avec la Maison. Réalisée sur commande, elle peut être personnalisée à la main par l'un de nos artistes collaborateurs, donnant naissance à une pièce singulière, à la rencontre de la porcelaine et de l'art contemporain.",
         deliveryTitle: 'LIVRAISON',
-        delivery: "Livraison en France sous 72 heures et à l'international sous une semaine pour les sculptures achevées et disponibles, à compter de la confirmation de commande. Les créations personnalisées peuvent nécessiter un délai supplémentaire.",
+        delivery: shippingDeliveryDescription('fr', false) + ' Pour les sculptures achevées et disponibles, en France métropolitaine et à Monaco. La Conciergerie confirme le calendrier des créations sur mesure avant commande.',
         contactCta: 'PASSER UNE COMMANDE PRIVÉE',
         contactLabel: 'Contacter la Conciergerie Dyane Paris',
     }

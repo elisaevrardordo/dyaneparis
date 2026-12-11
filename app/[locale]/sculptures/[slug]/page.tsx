@@ -1,7 +1,7 @@
 export const dynamicParams = false
 
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import ShopProduct from '@/components/storefront/ShopProduct'
 import { sculpturePages } from '@/content/storefront'
 import { breadcrumbJsonLd, buildPageMetadata, localizedUrl, serializeJsonLd } from '@/lib/seo'
@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 export default async function Page({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params
+  if (/^dyane-no2-basil-smash-/.test(slug)) permanentRedirect((locale === 'en' ? '/en' : '') + '/sculptures/dyane-no3-basil-smash-150cl')
   const work = find(slug)
   if (!work) notFound()
   const language = locale === 'en' ? 'en' : 'fr'

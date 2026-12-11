@@ -9,6 +9,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
 import { fontVariables } from '../fonts'
+import { SEASONAL_BOOTSTRAP } from '@/config/seasonal'
 import { AGE_GATE_BOOTSTRAP } from '@/lib/ageGate'
 import { shopMode } from '@/lib/stripe/config'
 import {
@@ -92,6 +93,7 @@ export async function generateMetadata({
     params,
 }: {
     params: Promise<{ locale: string }>
+    legal: React.ReactNode
 }): Promise<Metadata> {
     const { locale } = await params
     const t = await getTranslations({ locale, namespace: 'seo.home' })
@@ -169,6 +171,7 @@ export default async function LocaleLayout({
     return (
         <html lang={locale} className={fontVariables} suppressHydrationWarning>
             <head>
+                <script id="seasonal-campaign" dangerouslySetInnerHTML={{ __html: SEASONAL_BOOTSTRAP }} />
                 <script id="age-gate-session" dangerouslySetInnerHTML={{ __html: AGE_GATE_BOOTSTRAP }} />
                 <link rel="preconnect" href="https://res.cloudinary.com" />
                 <script

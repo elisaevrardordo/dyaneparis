@@ -1,3 +1,4 @@
+import { signatureCollection } from '@/config/signatureCollection'
 export const TEO_ARTWORK_AMOUNT = 57000
 export const TEO_ARTWORK_SKU = 'teo-for-dyane'
 export const TEO_COMPOSITIONS = { no1: 'Pornstar Martini', no2: 'Basil Smash' } as const
@@ -34,6 +35,12 @@ export const cartProducts = [
     personalization: { enabled: true, finishes: ['gold', 'green'], surcharge: 0,
       preview: { image: '/images/officielles/collections/dyane-no2-basil-smash-sculpture-porcelaine.png', x: 50, y: 86, scale: .75, rotate: 2, skew: -3 } },
   },
+  ...signatureCollection.filter(product => product.number !== 1).map(product => ({
+    sku: product.sku, name: product.name, format: '1,5 L', reference: product.sku, amount: product.amount,
+    image: product.image, href: '/sculptures/' + product.slug,
+    personalization: { enabled: true, finishes: product.number === 3 ? ['gold', 'green'] as const : ['gold'] as const, surcharge: 0,
+      preview: { image: product.image, x: 50, y: 86, scale: .75, rotate: 2, skew: -3 } },
+  })),
   {
     sku: TEO_ARTWORK_SKU, name: 'Teo for Dyane', format: 'Édition artistique', reference: TEO_ARTWORK_SKU,
     amount: TEO_ARTWORK_AMOUNT, image: '/dyane-teo.webp', href: '/oeuvres/bouteille-signee-teokaykay',
@@ -89,4 +96,10 @@ export function cartSubtotal(items: CartItem[]) {
     const product = cartProducts.find(p => p.sku === item.sku)
     return sum + ((product?.amount || 0) + (item.personalization ? product?.personalization.surcharge || 0 : 0)) * item.quantity
   }, 0)
+}
+
+// Browser selection migration only. Financial records keep their stored historical SKU.
+export function restoreBrowserCart(value: unknown): CartItem[] {
+  return cleanCart(Array.isArray(value) ? value.map(item => item && typeof item === 'object' && item.sku === 'dyane-no2-150cl'
+    ? { ...item, sku: 'dyane-no3-150cl' } : item) : value)
 }

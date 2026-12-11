@@ -148,7 +148,7 @@ export default function ProduitClient({ params, publicOffer = null, sandboxCartE
             {!canPurchase ? <div className={showcase.enquiry}>
                 <p>{cataloguePrice === undefined ? t('Sur demande', 'On request') : formatPrice(cataloguePrice, locale)}</p>
                 <Link className={showcase.orderButton} href={localizedPath(locale, '/contact')}>{t('Contacter la Conciergerie', 'Contact the Concierge')}</Link>
-                <p>{t('Disponible auprès de la Conciergerie. Livraison sous 5 jours ouvrés en France métropolitaine et à Monaco.', 'Available through the Concierge. Delivery within 5 business days in metropolitan France and Monaco.')}</p>
+                <p>{t('Disponible auprès de la Conciergerie. Livraison offerte en France métropolitaine et à Monaco.', 'Available through the Concierge. Complimentary delivery in metropolitan France and Monaco.')}</p>
             </div> : <Link className={showcase.privateOrder} href={teoCheckout ? privateOrderHref : localizedPath(locale, '/contact')}>{t('Passer une commande privée', 'Place a private order')}</Link>}
             <p className={showcase.description}>{produit.description}</p>
             {[

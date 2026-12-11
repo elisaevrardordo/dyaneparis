@@ -5,9 +5,10 @@ import Link from 'next/link'
 import EditorialImage from '@/components/editorial/EditorialImage'
 import { featuredPrice, type FeaturedWork } from '@/content/storefront'
 import { localizedPath } from '@/i18n/paths'
+import { fulfillmentForSku } from '@/lib/orders/fulfillment'
 import s from './Storefront.module.css'
 
-const cocktailNames = { no1: 'Pornstar Martini', no2: 'Basil Smash' }
+const cocktailNames = { no1: 'Pornstar Martini', no2: 'Moscow Mule', no3: 'Basil Smash' }
 
 export default function LuxuryProductCard({ work, locale }: { work: FeaturedWork; locale: 'fr' | 'en' }) {
   const [index, setIndex] = useState(0)
@@ -17,17 +18,18 @@ export default function LuxuryProductCard({ work, locale }: { work: FeaturedWork
   const price = amount === null ? (en ? 'On request' : 'Sur demande') : formatPrice(amount, locale)
   const productLabel = `${work.title} - ${work.subtitle}`
   const cocktail = work.collection ? cocktailNames[work.collection] : undefined
+  const preorder = Boolean(work.sku && fulfillmentForSku(work.sku) === 'preorder')
   const change = (step: number) => setIndex(previous => (previous + step + work.images.length) % work.images.length)
 
   return <article className={s.card} data-product-card={work.id}>
     <Link className={s.cardLink} href={localizedPath(locale, work.href)} aria-label={`${productLabel} - ${price}`}>
-      {work.images.map((photo, photoIndex) => <EditorialImage key={photo.src} className={s.cardImage} src={photo.src} alt={photoIndex === index ? photo.alt : ''} aria-hidden={photoIndex !== index} fill sizes="(max-width: 350px) 100vw, (max-width: 1050px) 50vw, 25vw" style={{ objectPosition: photo.position, opacity: photoIndex === index ? 1 : 0 }} />)}
+      {work.images.map((photo, photoIndex) => <EditorialImage key={photo.src} className={s.cardImage} src={photo.src} alt={photoIndex === index ? photo.alt : ''} aria-hidden={photoIndex !== index} fill sizes="(max-width: 350px) 100vw, (max-width: 1050px) 50vw, 33vw" style={{ objectPosition: photo.position, opacity: photoIndex === index ? 1 : 0 }} />)}
       <span className={s.cardLabels} data-tone={activePhoto?.labelTone}>
         <span>{work.badges.includes('personalizable') && (en ? 'Personalisable' : 'Personnalisable')}</span>
         {cocktail && <span className={s.cardCocktail}>{cocktail}</span>}
       </span>
       <span className={s.cardInfo} data-tone={activePhoto?.infoTone}>
-        <span>{work.title}</span>
+        <span className={s.cardName}>{work.title}{work.format && <span className={s.cardFormat}>{work.format}</span>}{preorder && <span className={s.cardAvailability}>{en ? 'Preorder · January 2027' : 'Précommande · janvier 2027'}</span>}</span>
         <span className={s.cardPrice}>{price}</span>
       </span>
     </Link>

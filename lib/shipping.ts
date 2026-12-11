@@ -1,10 +1,10 @@
+import { deliverySettings } from '@/config/seasonal'
 export type DeliveryCountry = 'FR' | 'MC'
 
-const FREE_SHIPPING_THRESHOLD = 20_000
-const STANDARD_SHIPPING: Record<DeliveryCountry, number> = { FR: 1_500, MC: 2_000 }
+export const COMPLIMENTARY_SHIPPING_POLICY = 'complimentary-20261206'
 
 export function isDeliveryCountry(value: unknown): value is DeliveryCountry {
-  return value === 'FR' || value === 'MC'
+  return deliverySettings.eligibleCountries.some(country => country === value)
 }
 
 // The form uses separate country and postal-code fields to check destination eligibility.
@@ -19,24 +19,27 @@ export function isDeliveryPostcode(country: unknown, postcode: unknown): boolean
   return /^(?:0[1-9]|[1-8][0-9]|9[0-5])[0-9]{3}$/.test(normalized)
 }
 
-export function shippingAmount(subtotal: number, country: DeliveryCountry = 'FR') {
-  return subtotal > FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING[country]
+export function shippingAmount(_subtotal: number, _country: DeliveryCountry = 'FR') {
+  return 0
+}
+
+// Historic payments must be reconciled using the policy captured when ordered.
+// Never use this for a newly-created Checkout Session.
+export function recordedShippingAmount(subtotal: number, country: DeliveryCountry, policy?: string) {
+  if (policy === COMPLIMENTARY_SHIPPING_POLICY) return 0
+  return subtotal > 20_000 ? 0 : country === 'MC' ? 2_000 : 1_500
 }
 
 export function shippingDescription(locale: 'fr' | 'en', country: DeliveryCountry = 'FR') {
-  const euros = (cents: number) => new Intl.NumberFormat(locale, {
-    style: 'currency', currency: 'EUR', maximumFractionDigits: 0,
-  }).format(cents / 100)
-  const standard = euros(STANDARD_SHIPPING[country])
-  const threshold = euros(FREE_SHIPPING_THRESHOLD)
   const destination = country === 'MC' ? 'Monaco' : locale === 'en' ? 'metropolitan France' : 'France métropolitaine'
 
   return locale === 'en'
-    ? `Delivery in ${destination} is ${standard}, with complimentary delivery on orders over ${threshold}.`
-    : `Livraison ${country === 'MC' ? 'à' : 'en'} ${destination} à ${standard}, offerte pour toute commande de plus de ${threshold}.`
+    ? `Complimentary delivery in ${destination}, with no minimum order.`
+    : `Livraison offerte ${country === 'MC' ? 'à' : 'en'} ${destination}, sans minimum d’achat.`
 }
 
-export function shippingDeliveryDescription(locale: 'fr' | 'en', preorder: boolean) {
+export function shippingDeliveryDescription(locale: 'fr' | 'en', preorder: boolean, personalized = false) {
   if (preorder) return locale === 'en' ? 'Delivery expected in early January 2027.' : 'Livraison prévue début janvier 2027.'
-  return locale === 'en' ? 'Delivery within 5 business days.' : 'Livraison sous 5 jours ouvrés.'
+  if (personalized) return locale === 'en' ? `Personalised initials: delivery within ${deliverySettings.personalisedBusinessDays} business days.` : `Initiales personnalisées : livraison sous ${deliverySettings.personalisedBusinessDays} jours ouvrés.`
+  return locale === 'en' ? `Complimentary express delivery within ${deliverySettings.expressBusinessHours} business hours.` : `Livraison express offerte sous ${deliverySettings.expressBusinessHours} heures ouvrées.`
 }

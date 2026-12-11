@@ -55,10 +55,8 @@ test('Teo cocktail choices use distinct lines with a shared SKU and quantity cap
   assert.equal(catalog.cleanCart([{ ...no1, quantity: 4 }, no2])[1].quantity, 1)
 })
 
-test('French delivery is free only above the €200 order subtotal', () => {
-  assert.equal(shippingAmount(19_999), 1500)
-  assert.equal(shippingAmount(20_000), 1500)
-  assert.equal(shippingAmount(20_001), 0)
+test('French delivery has no minimum order and stays free for every cart amount', () => {
+  for (const amount of [5500, 18500, 20000, 20001]) assert.equal(shippingAmount(amount),0)
 })
 
 test('cart API rejects price overrides, duplicate/unknown SKUs, excess quantities and invalid gift notes', () => {
@@ -131,8 +129,8 @@ test('same Checkout endpoint creates both server-priced lines and keeps gift tex
     assert.equal(free.shipping, 0)
     assert.equal(free.total, 24000)
     assert.equal(standard.checkoutAvailable, true)
-    assert.equal(standard.shipping, 1500)
-    assert.equal(standard.total, 20000)
+    assert.equal(standard.shipping, 0)
+    assert.equal(standard.total, 18500)
     await checkout.createCheckout(input)
     await checkout.createCheckout(input)
     assert.equal(JSON.stringify(calls[0]), JSON.stringify(calls[1]))

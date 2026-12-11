@@ -11,6 +11,7 @@ import { useCart } from '@/components/commerce/CartProvider'
 import { personalizableWorks, finishLabel, personalizationNotice, type PersonalizableWork } from '@/lib/personalization/catalog'
 import BespokeEnquiry from './BespokeEnquiry'
 import { localizedPath } from '@/i18n/paths'
+import { shippingDeliveryDescription } from '@/lib/shipping'
 import { preorderTerms } from '@/lib/orders/fulfillment'
 import s from './Personalization.module.css'
 
@@ -105,12 +106,12 @@ export default function PersonalizationDrawer({ product, locale, open, onClose, 
   return createPortal(<dialog ref={dialog} className={`${s.drawer} ${cartFontVariables}`} aria-labelledby={`personalization-${product.sku}`} onCancel={event => { event.preventDefault(); onClose() }}>
     <div className={s.drawerContent}>
       <header className={s.drawerHeader}>
-        <h2 id={`personalization-${product.sku}`}>{en ? 'PERSONALISE' : 'PERSONNALISER'}</h2>
+        <h2 id={`personalization-${product.sku}`}>{en ? 'Personalise' : 'Personnaliser'}</h2>
         <button ref={close} type="button" className={s.close} onClick={onClose} aria-label={en ? 'Close personalisation' : 'Fermer la personnalisation'}><span /></button>
       </header>
       <form onSubmit={addToBag} className={s.drawerForm}>
         <SculpturePreview product={product} initials={initials} finish={finish} locale={locale} />
-        {showPreorderTerms && <p className={s.conditions}>{preorderTerms(locale, !conciergeOnly)}</p>}
+        <p className={s.conditions}>{showPreorderTerms ? preorderTerms(locale, !conciergeOnly) : shippingDeliveryDescription(locale, false, true)}</p>
         {added ? <div className={s.added}>
           <p role="status">{en ? 'Your personalised sculpture has been added to your bag.' : 'Votre sculpture personnalisée a été ajoutée au panier.'}</p>
           <p>{product.format} · {initials} · {finishLabel(finish, locale)}</p>
@@ -150,7 +151,7 @@ export function PersonalizeButton({ sku, locale, className, composition, label, 
   const product = personalizableWorks.find(item => item.sku === sku)
   if (!product?.personalization.enabled) return null
   return <>
-    <button type="button" className={className || s.outline} onClick={() => setOpen(true)} aria-haspopup="dialog">{label ?? (locale === 'en' ? 'PERSONALISE' : 'PERSONNALISER')}</button>
+    <button type="button" className={className || s.outline} onClick={() => setOpen(true)} aria-haspopup="dialog">{label ?? (locale === 'en' ? 'Personalise' : 'Personnaliser')}</button>
     <PersonalizationDrawer key={product.sku} product={composition ? { ...product, format: `${product.format} · ${composition}` } : product} locale={locale} open={open} onClose={() => setOpen(false)} showPreorderTerms={showPreorderTerms} conciergeOnly={conciergeOnly} />
   </>
 }

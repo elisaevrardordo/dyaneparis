@@ -6,7 +6,8 @@ import { assertCheckoutAccount, assertManualVatReady, assertTaxReady, checkoutUs
 import { orderPool, reserveOrder, reserveCartOrder, transaction } from './store'
 import { TEO_ARTWORK_SKU, cartProducts, cartSubtotal, type CartItem } from '@/components/cart/catalog'
 import { isManualVatCocktail, manualVatMetadata, manualVatFromMetadata, type ManualVatRates } from './manualVat'
-import { shippingAmount, type DeliveryCountry } from '@/lib/shipping'
+import { shippingAmount, COMPLIMENTARY_SHIPPING_POLICY, type DeliveryCountry } from '@/lib/shipping'
+import { approvedPaymentOptions } from './payment-policy'
 import { commerceIntegration, fulfillmentForSku, isSingleFulfillment } from '@/lib/orders/fulfillment'
 
 type SingleInput = { sku: string; quantity: number; locale: 'fr' | 'en'; attemptId: string }
@@ -61,7 +62,8 @@ async function createSingleCheckout(input: SingleInput) {
     return {
       mode: 'payment', ui_mode: 'hosted_page', locale: input.locale,
       integration_identifier: 'dyane-sandbox-kmptxqaz',
-      client_reference_id: input.attemptId, metadata: { dyane_order_id: input.attemptId },
+      ...approvedPaymentOptions(),
+      client_reference_id: input.attemptId, metadata: { dyane_order_id: input.attemptId, dyane_shipping_policy: COMPLIMENTARY_SHIPPING_POLICY },
       payment_intent_data: { metadata: { dyane_order_id: input.attemptId } },
       customer_creation: 'always', tax_id_collection: { enabled: true },
       line_items: [{ price, quantity: input.quantity }], automatic_tax: { enabled: true },
@@ -115,6 +117,8 @@ async function reserveAndCreateCartSession(input: CartInput, config: ReturnType<
   const existing = await orderPool().query<OrderForCart>('SELECT params,session_id FROM dyane_checkout_orders WHERE id=$1', [input.attemptId])
   if (returnPath && existing.rows[0]?.session_id && !returningBuyer) throw new CheckoutError('Attempt already used', 409)
   const frozen = existing.rows[0]?.params
+  if (!frozen && returnPath && input.items.some(item => item.sku === 'dyane-no2-150cl')) throw new CheckoutError('Basil Smash reference changed; update the bag to Dyane No.3', 409)
+  if (frozen && frozen.metadata?.dyane_shipping_policy !== COMPLIMENTARY_SHIPPING_POLICY) throw new CheckoutError('Delivery policy changed; start a new checkout', 409)
   if (frozen && (frozen.integration_identifier === commerceIntegration) !== Boolean(returnPath)) throw new CheckoutError('Attempt already used', 409)
   if (frozen && JSON.stringify(manualVatFromMetadata(frozen.metadata)) !== JSON.stringify(manualVat)) {
     throw new CheckoutError('Tax configuration changed; start a new checkout', 409)
@@ -140,7 +144,7 @@ async function reserveAndCreateCartSession(input: CartInput, config: ReturnType<
   const prefix = input.locale === 'en' ? '/en' : ''
   const order = await transaction(db => reserveCartOrder(db, { ...input, fulfillment }, reserved => {
     if (reserved.some(i => ids.get(i.sku) !== i.price_id)) throw new CheckoutError('Catalog changed', 409)
-    const metadata: Record<string, string> = { dyane_order_id: input.attemptId, ...(manualVat ? manualVatMetadata(manualVat) : {}) }
+    const metadata: Record<string, string> = { dyane_order_id: input.attemptId, dyane_shipping_policy: COMPLIMENTARY_SHIPPING_POLICY, ...(manualVat ? manualVatMetadata(manualVat) : {}) }
     if (fulfillment) {
       metadata.dyane_fulfillment = fulfillment
       metadata.dyane_subtotal = String(cartSubtotal(reserved))
@@ -158,6 +162,7 @@ async function reserveAndCreateCartSession(input: CartInput, config: ReturnType<
       personalizedDescriptions.push(`${product.format} x ${item.quantity} : ${item.personalization.initials}, ${finishLabel(item.personalization.finish, input.locale)}`)
     }
     const common: Stripe.Checkout.SessionCreateParams = {
+      ...approvedPaymentOptions(),
       mode: 'payment', locale: input.locale,
       client_reference_id: input.attemptId, metadata,
       payment_intent_data: { metadata },

@@ -1,0 +1,16 @@
+.frame{--seasonal-banner-height:0px;padding-top:var(--seasonal-banner-height)}
+.banner,.notice{display:none}
+:global(html[data-seasonal-campaign='christmas-2026']) .frame:not([data-seasonal-excluded]){--seasonal-banner-height:32px}
+:global(html[data-seasonal-campaign='christmas-2026']) .banner{position:fixed;inset:var(--header-height,84px) 0 auto;z-index:1100;display:flex;align-items:center;justify-content:center;min-height:var(--seasonal-banner-height);padding:6px 20px;background:#111;color:#fff;border-bottom:1px solid #111;text-align:center;font:300 12px/1.5 var(--font-cart-sans),Arial,sans-serif;letter-spacing:.015em}
+.banner a{color:inherit;text-decoration:none}
+.banner a:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+:global(html[data-seasonal-campaign='christmas-2026']) .notice{display:block;margin:16px 0;padding:14px 0;border-block:1px solid #e6e6e6;font:300 13px/1.55 var(--font-cart-sans),Arial,sans-serif;color:inherit}
+.notice p{margin:0 0 6px!important;font:inherit!important;color:inherit!important}
+.notice small{display:block;font:300 12px/1.55 var(--font-cart-sans),Arial,sans-serif;color:inherit}
+@media(max-width:760px){:global(html[data-seasonal-campaign='christmas-2026']) .frame:not([data-seasonal-excluded]){--seasonal-banner-height:44px}:global(html[data-seasonal-campaign='christmas-2026']) .banner{font-size:11px;line-height:16px;padding:6px 18px}.notice{font-size:13px}}
+
+
+.frame:has(:global(.site-shell[data-home-page='true'])){background:#000}
+:global(body:has(header[data-menu-open='true'])) .banner{visibility:hidden}
+.inlineBanner{position:static!important;min-height:32px!important}
+@media(max-width:760px){.inlineBanner{min-height:44px!important}}

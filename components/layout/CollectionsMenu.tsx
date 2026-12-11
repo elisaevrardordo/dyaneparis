@@ -1,3 +1,4 @@
+import { signatureCollection } from '@/config/signatureCollection'
 import Link from 'next/link'
 import { useId } from 'react'
 import { cartFontVariables } from '@/components/cart/fonts'
@@ -6,20 +7,7 @@ import { bespokeMixology } from '@/content/bespokeMixology'
 import { localizedPath } from '@/i18n/paths'
 import styles from './LuxuryHeader.module.css'
 
-const signatureWorks = [
-  {
-    label: 'Dyane No.1',
-    href: '/oeuvres/dyane-no1-pornstar-martini',
-    image: '/home/editorial/dyane-paris-no1-sculpture-musee.webp',
-    position: '50% 14%',
-  },
-  {
-    label: 'Dyane No.2',
-    href: '/oeuvres/dyane-no2-basil-smash',
-    image: '/home/editorial/dyane-paris-no2-basil-smash-hotel.webp',
-    position: '50% 46%',
-  },
-]
+const signatureWorks = signatureCollection.map(product => ({ label: product.name, href: '/sculptures/' + product.slug, image: product.image, position: '50% 50%' }))
 
 export default function CollectionsMenu({
   locale,

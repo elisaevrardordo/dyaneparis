@@ -585,8 +585,8 @@ const journalIndexEntryConfigs: readonly JournalIndexEntryConfig[] = [
         columns: [1.32, 0.72, 0.92],
         sources: [
             image('https://res.cloudinary.com/dazhkrimv/image/upload/v1792596559/dyane-paris-sculpture-porcelaine-detail-visage.png', 'Détail du visage de la sculpture en porcelaine Dyane Paris', 'Face detail of the Dyane Paris porcelain sculpture'),
-            image('https://res.cloudinary.com/dazhkrimv/image/upload/v1792664334/dyaneparis-details-drape-vert-dyaneno2.png', 'Détail du drapé vert de Dyane No.2', 'Detail of the green drape of Dyane No.2'),
-            image('https://res.cloudinary.com/dazhkrimv/image/upload/v1792664326/dyane-paris-cocktail-luxe-basilsmash-dyaneno2.png', 'Cocktail Basil Smash et Dyane No.2', 'Basil Smash cocktail and Dyane No.2'),
+            image('https://res.cloudinary.com/dazhkrimv/image/upload/v1792664334/dyaneparis-details-drape-vert-dyaneno2.png', 'Détail du drapé vert de Dyane No.3', 'Detail of the green drape of Dyane No.3'),
+            image('https://res.cloudinary.com/dazhkrimv/image/upload/v1792664326/dyane-paris-cocktail-luxe-basilsmash-dyaneno2.png', 'Cocktail Basil Smash et Dyane No.3', 'Basil Smash cocktail and Dyane No.3'),
         ],
     },
     {

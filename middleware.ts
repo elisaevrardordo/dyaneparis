@@ -28,6 +28,7 @@ const publicRootAssets = new Set([
 ])
 
 const publicAssetPrefixes = [
+    '/collection-2026/',
     '/contact/',
     '/editorial/',
     '/home/',

@@ -107,7 +107,7 @@ test('an uncertain provider response is retried with the identical stored payloa
   await deliverProductionPurchaseEmails(order.id)
   assert.equal(calls.length, 3)
   assert.deepEqual(calls[0], calls[2])
-  assert.match(calls[2].payload.text, /Delivery within 5 business days\./)
+  assert.match(calls[2].payload.text, /Personalised initials: delivery within 5 business days\./)
   assert.equal((await read())[0].attempt_count, 2)
 })
 

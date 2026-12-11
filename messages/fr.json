@@ -73,7 +73,7 @@
         "definition": "La mixologie selon Dyane Paris repose sur des ingrédients bruts, un alcool vinique français et des infusions lentes. Chaque recette recherche un équilibre précis entre intensité, fraîcheur, texture et longueur, afin de créer un cocktail d’exception prêt à servir qui dialogue avec sa sculpture en porcelaine.",
         "intro1": "Chaque création Dyane naît d'une exigence rare : atteindre un équilibre que peu approchent, et que l'on reconnaît immédiatement.",
         "intro2": "Élaborées en France, au cœur du Vaucluse, nos cuvées prennent vie dans un territoire où la lumière, la matière et le temps façonnent chaque détail.",
-    "origine_titre": "LA MIXOLOGIE SELON DYANE PARIS",
+        "origine_titre": "LA MIXOLOGIE SELON DYANE PARIS",
         "origine_p1": "Nous sélectionnons exclusivement des ingrédients bruts: gingembre frais, gousses de vanille entières, zestes d'agrumes, pour préserver la pureté des arômes.",
         "origine_p2": "Chaque élément est choisi pour sa capacité à s'exprimer avec justesse, sans artifice ni correction.",
         "origine_p3": "Cette rigueur dans la sélection constitue la base de chaque cuvée.",
@@ -161,16 +161,17 @@
         "intro_title": "LES COCKTAILS D’EXCEPTION DE DYANE PARIS",
         "intro_lead": "Un cocktail de luxe Dyane Paris associe une recette prête à servir, élaborée en France, à une sculpture en porcelaine peinte à la main. La dégustation devient un rituel et le flacon, conçu pour demeurer, rejoint l’univers des objets d’art à collectionner.",
         "collector_title": "LE COCKTAIL DE LUXE COMME ŒUVRE À COLLECTIONNER",
-        "collector_body": "Dyane No.1 réinterprète le Pornstar Martini et Dyane No.2 le Basil Smash. Chaque création réunit mixologie, sculpture et porcelaine dans une forme signature, tandis que les collaborations et commandes sur mesure prolongent la collection.",
+        "collector_body": "Dyane No.1 réinterprète le Pornstar Martini, Dyane No.2 le Moscow Mule et Dyane No.3 le Basil Smash. Chaque création associe mixologie, sculpture et porcelaine peinte à la main.",
         "intro_links_label": "Découvrir les œuvres Dyane Paris",
         "no1_link": "DÉCOUVRIR DYANE NO.1",
-        "no2_link": "DÉCOUVRIR DYANE NO.2",
+        "no2_link": "DYANE NO.2 — MOSCOW MULE",
         "commission_link": "COMMANDER UNE SCULPTURE",
         "decouvrir_intro": "Découvrez les créations",
         "decouvrir": "DÉCOUVRIR",
         "no1_sous_titre": "L'audace du Pornstar Martini sublimée dans une création aux nuances gourmandes.",
-        "no2_sous_titre": "Gin, sirop maison de basilic et yuzu, liqueur de sureau sauvage, sour maison.",
-        "teo_sous_titre": "En collaboration avec le peintre Matteo Mengacci, plus connu sous le nom de Teo Kaykay."
+        "no2_sous_titre": "Moscow Mule, sculpture en porcelaine au drapé orange. 1,5 L.",
+        "teo_sous_titre": "En collaboration avec le peintre Matteo Mengacci, plus connu sous le nom de Teo Kaykay.",
+        "no3_sous_titre": "Gin, sirop maison de basilic et yuzu, liqueur de sureau sauvage, sour maison."
     },
     "contact": {
         "kicker": "DYANE PARIS",
@@ -196,25 +197,76 @@
             "mx": "Mx"
         },
         "countries": [
-            { "value": "France", "label": "France" },
-            { "value": "Belgique", "label": "Belgique" },
-            { "value": "Suisse", "label": "Suisse" },
-            { "value": "Luxembourg", "label": "Luxembourg" },
-            { "value": "Monaco", "label": "Monaco" },
-            { "value": "Royaume-Uni", "label": "Royaume-Uni" },
-            { "value": "États-Unis", "label": "États-Unis" },
-            { "value": "Émirats arabes unis", "label": "Émirats arabes unis" },
-            { "value": "Japon", "label": "Japon" },
-            { "value": "Autre", "label": "Autre" }
+            {
+                "value": "France",
+                "label": "France"
+            },
+            {
+                "value": "Belgique",
+                "label": "Belgique"
+            },
+            {
+                "value": "Suisse",
+                "label": "Suisse"
+            },
+            {
+                "value": "Luxembourg",
+                "label": "Luxembourg"
+            },
+            {
+                "value": "Monaco",
+                "label": "Monaco"
+            },
+            {
+                "value": "Royaume-Uni",
+                "label": "Royaume-Uni"
+            },
+            {
+                "value": "États-Unis",
+                "label": "États-Unis"
+            },
+            {
+                "value": "Émirats arabes unis",
+                "label": "Émirats arabes unis"
+            },
+            {
+                "value": "Japon",
+                "label": "Japon"
+            },
+            {
+                "value": "Autre",
+                "label": "Autre"
+            }
         ],
         "subjects": [
-            { "value": "Commande privée", "label": "Commande privée" },
-            { "value": "Partenariat hôtelier", "label": "Partenariat hôtelier" },
-            { "value": "Collaboration artistique", "label": "Collaboration artistique" },
-            { "value": "Expérience privée", "label": "Expérience privée" },
-            { "value": "Distribution", "label": "Distribution" },
-            { "value": "Presse et médias", "label": "Presse et médias" },
-            { "value": "Autre", "label": "Autre" }
+            {
+                "value": "Commande privée",
+                "label": "Commande privée"
+            },
+            {
+                "value": "Partenariat hôtelier",
+                "label": "Partenariat hôtelier"
+            },
+            {
+                "value": "Collaboration artistique",
+                "label": "Collaboration artistique"
+            },
+            {
+                "value": "Expérience privée",
+                "label": "Expérience privée"
+            },
+            {
+                "value": "Distribution",
+                "label": "Distribution"
+            },
+            {
+                "value": "Presse et médias",
+                "label": "Presse et médias"
+            },
+            {
+                "value": "Autre",
+                "label": "Autre"
+            }
         ],
         "privacyBefore": "Vos données personnelles sont traitées par Dyane Paris uniquement afin de répondre à votre demande. Consultez notre",
         "privacyLink": "Politique de confidentialité",

@@ -9,7 +9,7 @@ import { articleImages } from '@/content/journalImages'
 import { localizedPath } from '@/i18n/paths'
 import styles from './Journal.module.css'
 import JournalMediaView from './JournalMedia'
-import { ArrowLeftIcon, ArrowUpRightIcon } from '@/components/icons/EditorialIcons'
+import { ArrowLeftIcon } from '@/components/icons/EditorialIcons'
 import EditorialEmblem from '@/components/editorial/EditorialEmblem'
 
 type TextPiece = {
@@ -191,7 +191,7 @@ export default function JournalArticle({ article, previous, next, locale }: Jour
                         {article.relatedLinks.map((link) => (
                             <Link className={styles.connectionLink} href={localizedPath(locale, link.href)} key={link.href}>
                                 <span>{journalText(link.label, locale)}</span>
-                                <ArrowUpRightIcon />
+
                             </Link>
                         ))}
                     </div>

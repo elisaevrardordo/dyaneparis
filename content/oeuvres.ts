@@ -32,10 +32,10 @@ export type OeuvrePlaceholder = Readonly<{
 export type OeuvreMedia = OeuvreImage | OeuvreVideo | OeuvrePlaceholder
 
 export type OeuvreChapter = Readonly<{
-    id: 'no1' | 'no2' | 'teo'
+    id: 'no1' | 'no2' | 'no3' | 'teo'
     href: string
     title: string
-    descriptionKey: 'no1_sous_titre' | 'no2_sous_titre' | 'teo_sous_titre'
+    descriptionKey: 'no1_sous_titre' | 'no2_sous_titre' | 'no3_sous_titre' | 'teo_sous_titre'
     eyebrow: LocalizedText
     note: LocalizedText
     media: readonly [OeuvreMedia, OeuvreMedia, OeuvreMedia]
@@ -82,27 +82,37 @@ export const oeuvreChapters: readonly OeuvreChapter[] = [
         ],
     },
     {
-        id: 'no2',
-        href: '/oeuvres/dyane-no2-basil-smash',
-        title: 'DYANE NO.2',
-        descriptionKey: 'no2_sous_titre',
-        eyebrow: localized('CHAPITRE II', 'CHAPTER II'),
+        id: 'no2', href: '/sculptures/dyane-no2-moscow-mule-150cl', title: 'DYANE NO.2',
+        descriptionKey: 'no2_sous_titre', eyebrow: localized('CHAPITRE II', 'CHAPTER II'),
+        note: localized('MOSCOW MULE 25% vol.', 'MOSCOW MULE 25% vol.'),
+        media: [
+            image('/collection-2026/dyane-no2-moscow-mule-orange.jpg', 'Dyane No.2, sculpture au drapé orange', 'Dyane No.2, orange-draped sculpture'),
+            image('/collection-2026/dyane-no2-moscow-mule-orange-dos.jpg', 'Dos de la sculpture orange Dyane No.2', 'Back of the orange Dyane No.2 sculpture'),
+            image('/journal/dyane-paris-moscow-mule.webp', 'Univers du Moscow Mule', 'The world of the Moscow Mule'),
+        ],
+    },
+    {
+        id: 'no3',
+        href: '/sculptures/dyane-no3-basil-smash-150cl',
+        title: 'DYANE NO.3',
+        descriptionKey: 'no3_sous_titre',
+        eyebrow: localized('CHAPITRE III', 'CHAPTER III'),
         note: localized('BASIL SMASH 21% vol.', 'BASIL SMASH 21% vol.'),
         media: [
             image(
                 '/images/collections/dyane-portrait-porcelaine.avif',
-                'Détail du visage de la sculpture en porcelaine Dyane No.2',
-                'Face detail of the Dyane No.2 porcelain sculpture',
+                'Détail du visage de la sculpture en porcelaine Dyane No.3',
+                'Face detail of the Dyane No.3 porcelain sculpture',
             ),
             image(
                 '/images/collections/dyane-no2-drape-vert.avif',
-                'Détail du drapé vert de la sculpture Dyane No.2',
-                'Green drapery detail of the Dyane No.2 sculpture',
+                'Détail du drapé vert de la sculpture Dyane No.3',
+                'Green drapery detail of the Dyane No.3 sculpture',
             ),
             image(
                 '/images/collections/dyane-no2-basil-smash.avif',
-                'Cocktail Basil Smash, signature de Dyane No.2',
-                'Basil Smash cocktail, Dyane No.2 signature',
+                'Cocktail Basil Smash, signature de Dyane No.3',
+                'Basil Smash cocktail, Dyane No.3 signature',
             ),
         ],
     },

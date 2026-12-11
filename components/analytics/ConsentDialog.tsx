@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
-import BrandWordmark from '@/components/BrandWordmark'
+import Image from 'next/image'
 import { cartFontVariables } from '@/components/cart/fonts'
 import { localizedPath } from '@/i18n/paths'
 import { denied, type Choices } from '@/lib/analytics/consent'
@@ -79,7 +79,7 @@ export default function ConsentDialog({ locale, customize, draft, storageError, 
     onCancel={event => { event.preventDefault(); if (customize) onClose(); else onDismiss() }}>
     {customize ? <div className={s.preferenceLayout}>
       <header className={s.header}>
-        <div className={s.wordmark}><BrandWordmark /></div>
+        <div className={s.wordmark}><Image className={s.cookieLogo} src="/LogoDYANE_blanc.png" alt="Dyane Paris" width={1554} height={1389} sizes="90px" priority /></div>
         <button className={s.close} type="button" onClick={onClose}
           aria-label={t('Fermer les préférences de confidentialité', 'Close privacy preferences')}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
@@ -133,6 +133,7 @@ export default function ConsentDialog({ locale, customize, draft, storageError, 
         <button type="button" className={s.button} onClick={() => onSave(draft)}>{t('Confirmer la sélection', 'Confirm selection')}</button>
       </footer>
     </div> : <div className={s.noticeContent}>
+      <div className={s.noticeBrand}><Image className={s.cookieLogo} src="/LogoDYANE_blanc.png" alt="Dyane Paris" width={1554} height={1389} sizes="90px" priority /></div>
       <h2 className={s.srOnly} id="dyane-cookies-title" tabIndex={-1} ref={heading}>{t('Vos choix de confidentialité', 'Your privacy choices')}</h2>
       <div className={s.noticeCopy}>
         <p>{t('Nous utilisons des cookies nécessaires au fonctionnement du site. Avec votre accord, des cookies tiers nous permettent aussi de mesurer l’audience, d’analyser la navigation et la performance de nos campagnes publicitaires. Vous pouvez accepter ces cookies ou personnaliser vos choix par finalité.',

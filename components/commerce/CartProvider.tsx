@@ -1,11 +1,13 @@
 'use client'
+import SeasonalNotice from '@/components/seasonal/SeasonalNotice'
+import { shippingDescription } from '@/lib/shipping'
 import { trackCommerce } from '@/lib/analytics/client'
 import { formatPrice } from '@/lib/formatPrice'
 import Image from 'next/image'
 import Link from 'next/link'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
-import { CART_STORAGE_KEY, TEO_COMPOSITIONS, cartProducts, cleanCart, type Personalization, type CartItem } from '@/components/cart/catalog'
+import { CART_STORAGE_KEY, TEO_COMPOSITIONS, cartProducts, cleanCart, restoreBrowserCart, type Personalization, type CartItem } from '@/components/cart/catalog'
 import { localizedPath } from '@/i18n/paths'
 import { fulfillmentForSku } from '@/lib/orders/fulfillment'
 import CommerceDialog from './CommerceDialog'
@@ -30,9 +32,9 @@ export default function CartProvider({ children }: { children: ReactNode }) {
   const working = useRef(false)
   const loading = useLoadingGate()
   useEffect(() => {
-    try { updateItems(cleanCart(JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]'))) } catch { setStorageError(true) }
+    try { updateItems(restoreBrowserCart(JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]'))) } catch { setStorageError(true) }
     setLoaded(true)
-    const storage = (event: StorageEvent) => { if (event.key === CART_STORAGE_KEY) { try { updateItems(cleanCart(JSON.parse(event.newValue || '[]'))) } catch { setStorageError(true) } } }
+    const storage = (event: StorageEvent) => { if (event.key === CART_STORAGE_KEY) { try { updateItems(restoreBrowserCart(JSON.parse(event.newValue || '[]'))) } catch { setStorageError(true) } } }
     window.addEventListener('storage', storage)
     return () => { request.current?.abort(); window.removeEventListener('storage', storage) }
   }, [])
@@ -51,7 +53,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     try {
       loading.start()
       let current = items
-      try { current = cleanCart(JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || JSON.stringify(items))) } catch { setStorageError(true) }
+      try { current = restoreBrowserCart(JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || JSON.stringify(items))) } catch { setStorageError(true) }
       const total = current.filter(item => item.sku === sku).reduce((sum, item) => sum + item.quantity, 0)
       if (total >= 5) throw new Error('limit')
       const next = cleanCart([...current, selection])
@@ -63,7 +65,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       const result = await response.json()
       const totals = new Map<string, number>()
       for (const item of group) totals.set(item.sku, (totals.get(item.sku) || 0) + item.quantity)
-      if (result.stockVerified !== true || !result.limits || [...totals].some(([key, quantity]) => !Number.isInteger(result.limits[key]) || result.limits[key] < quantity)) throw new Error('availability')
+      if ((result.stockVerified !== true && result.previewOnly !== true) || !result.limits || [...totals].some(([key, quantity]) => !Number.isInteger(result.limits[key]) || result.limits[key] < quantity)) throw new Error('availability')
       controller.signal.throwIfAborted()
       // A successful availability check adds to the bag; stock is reserved only by Checkout.
       try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(next)) } catch { setStorageError(true) }
@@ -103,6 +105,8 @@ export default function CartProvider({ children }: { children: ReactNode }) {
           <p>{product.format} · {formatPrice(product.amount, locale)}</p>
           {added.composition && <p>{TEO_COMPOSITIONS[added.composition]}</p>}
         </div>
+        <p className={s.addedNote}>{shippingDescription(locale, 'FR')} {shippingDescription(locale, 'MC')}</p>
+        <SeasonalNotice locale={locale} eligible={fulfillmentForSku(added.sku) === 'stock' && !added.personalization} />
         <Link className={s.primary} href={localizedPath(locale, '/panier')} onClick={() => setAdded(null)}>
           {en ? 'View my bag' : 'Voir mon panier'}
         </Link>

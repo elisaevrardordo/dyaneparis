@@ -120,7 +120,7 @@ test('shipping validates the destination and signed order cookie before updating
   assert.equal((await POST(request('MC', '98000'))).status, 200)
   subtotal = '20001'
   assert.equal((await POST(request('MC', '98000'))).status, 200)
-  assert.deepEqual(changes.map(change => change.shipping_options[0].shipping_rate_data.fixed_amount.amount), [1500, 2000, 0])
+  assert.deepEqual(changes.map(change => change.shipping_options[0].shipping_rate_data.fixed_amount.amount), [0, 0, 0])
   assert.ok(changes.every(change => change.shipping_options[0].shipping_rate_data.tax_behavior === 'inclusive'))
 })
 

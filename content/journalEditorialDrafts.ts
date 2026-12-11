@@ -323,9 +323,9 @@ export const journalEditorialDrafts = [
         excerpt: t("Le Moscow Mule semble tenir en quelques lignes : la vodka, le gingembre, le citron vert et le froid. Sa simplicité est pourtant une discipline.", 'The Moscow Mule seems to fit into a few lines: vodka, ginger, lime and cold. Yet its simplicity is a discipline.'),
         category: t("L'Art Liquide", 'Liquid Art'),
         status: 'published',
-        cover: image(`${JOURNAL}/dyane-paris-moscow-mule.webp`, "Dyane No.2, sculpture-flacon pour Basil Smash de Dyane Paris", 'Dyane No.2, the Basil Smash bottle sculpture by Dyane Paris', 'portrait'),
+        cover: image('/collection-2026/dyane-no2-moscow-mule-orange.jpg', "Dyane No.2 Moscow Mule, sculpture au drapé orange", 'Dyane No.2 Moscow Mule, orange-draped sculpture', 'portrait'),
         indexLayout: 'portrait-pair',
-        indexSecondary: image(`${JOURNAL}/dyane-paris-cocktail-bar-hotel.webp`, "Dyane No.2 Basil Smash présentée dans un environnement de bar", 'Dyane No.2 Basil Smash presented in a bar setting', 'landscape'),
+        indexSecondary: image(`${JOURNAL}/dyane-paris-cocktail-bar-hotel.webp`, "Sculptures Dyane Paris dans un environnement de bar", 'Dyane Paris sculptures presented in a bar setting', 'landscape'),
         heroStyle: 'portrait-pair',
         heroSecondary: image(`${JOURNAL}/dyane-paris-cocktail-bar-hotel.webp`, "Univers du bar et histoire du Moscow Mule", 'Bar atmosphere and the history of the Moscow Mule', 'landscape'),
         chapters: [
@@ -338,7 +338,7 @@ export const journalEditorialDrafts = [
                 t("Le Moscow Mule semble tenir en quelques lignes : la vodka, le gingembre, le citron vert et le froid. Sa simplicité est pourtant une discipline. Aucun élément ne peut se dissimuler derrière une architecture trop complexe.", 'The Moscow Mule seems to fit into a few lines: vodka, ginger, lime and cold. Yet its simplicity is a discipline. No element can hide behind an overly complex architecture.'),
                 t("Son identité naît moins de l'accumulation que de la tension entre chaleur et fraîcheur. Le cocktail doit être direct, vif et suffisamment long pour que le gingembre continue de résonner après la première impression.", 'Its identity comes less from accumulation than from the tension between heat and freshness. The cocktail must be direct, vivid and long enough for ginger to continue resonating after the first impression.'),
             ] },
-            { kind: 'media', media: image(`${JOURNAL}/dyane-paris-moscow-mule.webp`, "Détail de la sculpture Dyane No.2 Basil Smash", 'Detail of the Dyane No.2 Basil Smash sculpture', 'portrait'), size: 'portrait', align: 'left' },
+            { kind: 'media', media: image('/collection-2026/dyane-no2-moscow-mule-orange-dos.jpg', "Détail de la sculpture orange Dyane No.2 Moscow Mule", 'Detail of the orange Dyane No.2 Moscow Mule sculpture', 'portrait'), size: 'portrait', align: 'left' },
             { kind: 'text', heading: t('Chaleur, acidité, fraîcheur', 'Heat, acidity, freshness'), paragraphs: [
                 t("Le gingembre donne l'impulsion. Sa chaleur doit rester nette, jamais lourde. Le citron vert trace une acidité lumineuse qui ouvre le cocktail et maintient sa fraîcheur, tandis que la vodka lui apporte une structure claire.", 'Ginger gives the impulse. Its heat must remain clean, never heavy. Lime draws a bright acidity that opens the cocktail and maintains freshness, while vodka gives it a clear structure.'),
                 t("L'équilibre se mesure dans la longueur : assez de tension pour prolonger la sensation, assez de rondeur pour ne pas réduire le cocktail à son piquant, et une finale précise qui appelle le second geste.", 'Balance is measured in length: enough tension to extend the sensation, enough roundness not to reduce the cocktail to heat alone, and a precise finish that invites the next gesture.'),
@@ -346,13 +346,13 @@ export const journalEditorialDrafts = [
             { kind: 'quote', text: t("« LA FRAÎCHEUR N'EST PAS UNE TEMPÉRATURE : C'EST UNE LIGNE. »", '“FRESHNESS IS NOT A TEMPERATURE: IT IS A LINE.”') },
             { kind: 'text', heading: t('Du bar au flacon', 'From bar to bottle'), paragraphs: [
                 t("Passer du bar au flacon demande de préserver cette sensation dans le temps. L'enjeu n'est pas seulement de réunir les saveurs, mais de conserver leur ordre d'apparition : l'éclat, la chaleur, puis la longueur.", 'Moving from bar to bottle requires preserving that sensation over time. The challenge is not only to bring flavours together, but to retain their order of appearance: brightness, warmth and then length.'),
-                t("Cet article aborde le Moscow Mule comme sujet éditorial et ne décrit pas la recette actuelle de Dyane No.2. Dyane No.2 est un Basil Smash : gin, sirop maison de basilic et yuzu, liqueur de sureau sauvage, sour maison. La porcelaine lui donne un corps sculptural ; l’objet demeure après la dégustation.", 'This article explores the Moscow Mule as an editorial subject and does not describe the current recipe of Dyane No.2. Dyane No.2 is a Basil Smash: gin, house-made basil and yuzu syrup, wild elderflower liqueur, house-made sour. Porcelain gives it a sculptural body; the object remains after tasting.'),
+                t("Cet article aborde le Moscow Mule comme sujet éditorial et présente l’univers de Dyane No.2, notre Moscow Mule au drapé orange. Dyane No.3 est un Basil Smash : gin, sirop maison de basilic et yuzu, liqueur de sureau sauvage, sour maison. La porcelaine lui donne un corps sculptural ; l’objet demeure après la dégustation.", 'This article explores the Moscow Mule as an editorial subject and introduces Dyane No.2, our Moscow Mule in its orange-draped sculpture. Dyane No.3 is a Basil Smash: gin, house-made basil and yuzu syrup, wild elderflower liqueur, house-made sour. Porcelain gives it a sculptural body; the object remains after tasting.'),
             ] },
             { kind: 'media', media: image(`${JOURNAL}/dyane-paris-cocktail-bar-hotel.webp`, "Sculptures Dyane Paris au cœur d'un bar de spiritueux", 'Dyane Paris sculptures at the heart of a spirits bar', 'wide'), size: 'full' },
             { kind: 'text', paragraphs: [t("La simplicité apparente du Moscow Mule devient ainsi une épreuve de précision : faire peu, mais faire apparaître chaque chose au moment juste.", 'The apparent simplicity of the Moscow Mule thus becomes a test of precision: doing little, while allowing each element to appear at exactly the right moment.')] },
         ],
         relatedLinks: [
-            { href: '/oeuvres/dyane-no2-basil-smash', label: t('Découvrir Dyane No.2 Basil Smash', 'Discover Dyane No.2 Basil Smash') },
+            { href: '/sculptures/dyane-no2-moscow-mule-150cl', label: t('Découvrir Dyane No.2 Moscow Mule', 'Discover Dyane No.2 Moscow Mule') },
             { href: '/le-journal/cocktail-pret-a-deguster', label: t('Du Bar au Flacon', 'From Bar to Bottle') },
         ],
     },

@@ -44,7 +44,8 @@ export default async function GiftingPage({ slug, params }: { slug: GiftingSlug;
   }
   const links = [
     ['/oeuvres/dyane-no1-pornstar-martini', 'Dyane No.1 - Pornstar Martini'],
-    ['/oeuvres/dyane-no2-basil-smash', 'Dyane No.2 - Basil Smash'],
+    ['/sculptures/dyane-no2-moscow-mule-150cl', 'Dyane No.2 - Moscow Mule'],
+    ['/sculptures/dyane-no3-basil-smash-150cl', 'Dyane No.3 - Basil Smash'],
     ['/la-maison', language === 'en' ? 'The Maison' : 'La Maison'],
     ['/fabrication', language === 'en' ? 'The making' : 'La fabrication'],
     ['/experiences', language === 'en' ? 'Experiences' : 'Expériences'],

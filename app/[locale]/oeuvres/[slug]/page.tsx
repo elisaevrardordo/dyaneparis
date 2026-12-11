@@ -1,7 +1,7 @@
 export const dynamicParams = false
 
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import ProduitClient from './ProduitClient'
 import { heroImages, produits } from '@/components/data/productDetails'
 import { officialImages, officialImagePath, officialSeoImage } from '@/content/officialImages'
@@ -124,6 +124,7 @@ export default async function ProduitPage({
     params: Promise<{ locale: string; slug: string }>
 }) {
     const { locale, slug } = await params
+    if (slug === 'dyane-no2-basil-smash') permanentRedirect((locale === 'en' ? '/en' : '') + '/sculptures/dyane-no3-basil-smash-150cl')
     const produit = produits[slug]
     if (!produit) notFound()
 

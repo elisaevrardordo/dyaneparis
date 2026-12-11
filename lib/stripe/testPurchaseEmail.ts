@@ -25,7 +25,7 @@ export async function captureTestPurchaseEmail(db: PoolClient, order: PaidChecko
     orderNumber: order.id,
     items,
     paidTotal: new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(total / 100),
-    dispatchMessage: order.fulfillment ? shippingDeliveryDescription('fr', order.fulfillment === 'preorder') : undefined,
+    dispatchMessage: order.fulfillment ? shippingDeliveryDescription('fr', order.fulfillment === 'preorder', order.items.some(item => Boolean(item.personalization))) : undefined,
     ...(order.fulfillment === 'preorder' ? {
       paymentMessage: 'Le paiement a été effectué lors de votre précommande.',
     } : {}),

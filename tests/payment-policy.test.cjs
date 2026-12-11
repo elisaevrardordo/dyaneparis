@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict')
+const {load}=require('./helpers/load-stripe.cjs')
+const {approvedPaymentOptions}=load('lib/stripe/payment-policy.ts')
+test('server allowlist excludes every unrequested method, even if enabled in the Stripe dashboard',()=>{
+ const closed=approvedPaymentOptions({})
+ assert.deepEqual(Array.from(closed.allowed_payment_method_types),['card'])
+ assert.equal(closed.wallet_options.link.display,'never')
+ assert.ok(closed.payment_method_options.card.restrictions.brands_blocked.includes('discover_global_network'))
+ const approved=approvedPaymentOptions({STRIPE_PAYPAL_VERIFIED:'true'})
+ assert.deepEqual(Array.from(approved.allowed_payment_method_types),['card','paypal'])
+ for(const unwanted of ['link','klarna','alma','afterpay_clearpay','amazon_pay','revolut_pay','bancontact'])assert.ok(!approved.allowed_payment_method_types.includes(unwanted))
+})

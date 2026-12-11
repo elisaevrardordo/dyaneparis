@@ -8,10 +8,12 @@ const bordeaux = '#6B1A2A'
 
 export default function AgeGate({ currentLocale }: { currentLocale: string }) {
     const [visible, setVisible] = useState(true)
+    const [ready, setReady] = useState(false)
     const [hovering, setHovering] = useState<string | null>(null)
     const lang = currentLocale === 'en' ? 'en' : 'fr'
 
     useEffect(() => {
+        setReady(true)
         try {
             const confirmed = sessionStorage.getItem('age-confirmed')
             sessionStorage.removeItem('age-lang')
@@ -136,6 +138,7 @@ export default function AgeGate({ currentLocale }: { currentLocale: string }) {
                             type="button"
                             className="agegate-btn"
                             onClick={confirm}
+                            disabled={!ready}
                             onMouseEnter={() => setHovering('yes')}
                             onMouseLeave={() => setHovering(null)}
                             style={{
@@ -159,6 +162,7 @@ export default function AgeGate({ currentLocale }: { currentLocale: string }) {
                             type="button"
                             className="agegate-btn"
                             onClick={deny}
+                            disabled={!ready}
                             onMouseEnter={() => setHovering('no')}
                             onMouseLeave={() => setHovering(null)}
                             style={{

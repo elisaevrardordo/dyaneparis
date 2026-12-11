@@ -1,3 +1,4 @@
+import { signatureProduct, signatureSkus } from '@/config/signatureCollection'
 import { cartProducts, type Personalization } from '@/components/cart/catalog'
 
 export const engravingImages = {
@@ -20,9 +21,10 @@ export type PersonalizableWork = {
   finishImages?: Partial<Record<Personalization['finish'], string>>
 }
 
-export const personalizableWorks: PersonalizableWork[] = cartProducts.flatMap(product => product.personalization.enabled ? [{ ...product,
-  personalization: { ...product.personalization, finishes: product.sku.startsWith('dyane-no2-') ? ['gold', 'green'] as const : ['gold', 'red'] as const },
-  finishImages: product.sku.startsWith('dyane-no2-') ? engravingImages.no2 : engravingImages.no1 }] : [])
+export const personalizableWorks: PersonalizableWork[] = cartProducts.flatMap(product => product.personalization.enabled && signatureSkus.includes(product.sku) ? [{
+  ...product, personalization: { ...product.personalization, finishes: product.personalization.finishes.filter(finish => finish !== 'black') },
+  finishImages: signatureProduct(product.sku)?.number === 3 ? engravingImages.no2 : signatureProduct(product.sku)?.number === 1 ? engravingImages.no1 : undefined,
+}] : [])
 
 export function finishLabel(finish: Personalization['finish'], locale: string = 'fr') {
   return ({ gold: ['Doré', 'Gold'], black: ['Noir', 'Black'], red: ['Rouge', 'Red'], green: ['Vert', 'Green'] } as const)[finish][locale === 'en' ? 1 : 0]

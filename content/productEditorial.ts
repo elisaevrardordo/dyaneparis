@@ -50,14 +50,14 @@ export const productEditorial: Record<string, ProductStory | undefined> = {
       },
     ],
   },
-  no2: {
-    title: 'DYANE NO.2 - BASIL SMASH',
+  no3: {
+    title: 'DYANE NO.3 - BASIL SMASH',
     articleHref: '/le-journal/basil-smash',
     copy: {
       fr: {
         articleLabel: 'DÉCOUVRIR LE BASIL SMASH',
         paragraphs: [
-          'Dyane No.2 Basil Smash est une création de la Maison d’Art Liquide Dyane Paris. Gin, sirop maison de basilic et yuzu, liqueur de sureau sauvage, sour maison. Ce cocktail prêt à servir est élaboré et embouteillé en France, puis présenté dans une sculpture en porcelaine peinte à la main destinée à être conservée.',
+          'Dyane No.3 Basil Smash est une création de la Maison d’Art Liquide Dyane Paris. Gin, sirop maison de basilic et yuzu, liqueur de sureau sauvage, sour maison. Ce cocktail prêt à servir est élaboré et embouteillé en France, puis présenté dans une sculpture en porcelaine peinte à la main destinée à être conservée.',
           'La forme signature de Dyane transforme le flacon en présence sculpturale. La porcelaine met en valeur les volumes et les finitions peintes à la main, pour un objet qui prolonge l’expérience au-delà du cocktail.',
           'La recette est élaborée et embouteillée en France. Sa composition : gin, sirop maison de basilic et yuzu, liqueur de sureau sauvage, sour maison. La sculpture en porcelaine prolonge cette création de la Maison.',
           'La composition prête à déguster facilite un service régulier, sans dissocier le liquide de sa mise en scène. Après dégustation, la sculpture demeure et devient un objet à collectionner.',
@@ -66,7 +66,7 @@ export const productEditorial: Record<string, ProductStory | undefined> = {
       en: {
         articleLabel: 'DISCOVER THE BASIL SMASH',
         paragraphs: [
-          'Dyane No.2 Basil Smash is a creation by the Dyane Paris House of Liquid Art. Gin, house-made basil and yuzu syrup, wild elderflower liqueur, house-made sour. This ready-to-serve cocktail is crafted and bottled in France, then presented in a hand-painted porcelain sculpture designed to be kept.',
+          'Dyane No.3 Basil Smash is a creation by the Dyane Paris House of Liquid Art. Gin, house-made basil and yuzu syrup, wild elderflower liqueur, house-made sour. This ready-to-serve cocktail is crafted and bottled in France, then presented in a hand-painted porcelain sculpture designed to be kept.',
           'Dyane’s signature form turns the vessel into a sculptural presence. Porcelain reveals its volumes and hand-painted finishes, creating an object that extends the experience beyond the cocktail.',
           'The recipe is crafted and bottled in France. Its composition: gin, house-made basil and yuzu syrup, wild elderflower liqueur, house-made sour. The porcelain sculpture extends this creation by the House.',
           'The ready-to-taste composition supports a consistent service without separating the liquid from its presentation. After tasting, the sculpture remains as a collectible object.',
@@ -76,11 +76,11 @@ export const productEditorial: Record<string, ProductStory | undefined> = {
     photos: [
       {
         src: '/home/editorial/dyane-paris-no2-basil-smash-hotel.webp',
-        alt: { fr: 'Sculpture Dyane No.2 au drapé vert et deux coupes de cocktail', en: 'Green-draped Dyane No.2 sculpture beside two cocktail glasses' },
+        alt: { fr: 'Sculpture Dyane No.3 au drapé vert et deux coupes de cocktail', en: 'Green-draped Dyane No.3 sculpture beside two cocktail glasses' },
       },
       {
         src: '/images/officielles/collections/dyane-no2-basil-smash-flacon-porcelaine.png',
-        alt: { fr: 'Détail de la sculpture Dyane No.2 au drapé vert', en: 'Detail of the green-draped Dyane No.2 sculpture' },
+        alt: { fr: 'Détail de la sculpture Dyane No.3 au drapé vert', en: 'Detail of the green-draped Dyane No.3 sculpture' },
       },
       {
         src: '/home/shop/dyane-paris-cocktail-packshot-dyaneno2.png',
@@ -88,7 +88,7 @@ export const productEditorial: Record<string, ProductStory | undefined> = {
       },
       {
         src: '/images/officielles/collections/dyane-paris-dyane-no2-basil-smash-packshot.webp',
-        alt: { fr: 'Sculpture Dyane No.2 au drapé vert, vue de face sur une table en marbre', en: 'Front view of the green-draped Dyane No.2 sculpture on a marble table' },
+        alt: { fr: 'Sculpture Dyane No.3 au drapé vert, vue de face sur une table en marbre', en: 'Front view of the green-draped Dyane No.3 sculpture on a marble table' },
       },
     ],
   },
@@ -128,4 +128,15 @@ export const productEditorial: Record<string, ProductStory | undefined> = {
       },
     ],
   },
+}
+
+productEditorial.no2 = {
+  title: 'DYANE NO.2 - MOSCOW MULE', articleHref: '/le-journal/moscow-mule',
+  copy: {
+    fr: { articleLabel: 'LIRE L’HISTOIRE DU MOSCOW MULE', paragraphs: ['Dyane No.2 associe une composition inspirée du Moscow Mule à une sculpture en porcelaine au drapé orange, peinte à la main. Le format 1,5 L est proposé à 185 € TTC.'] },
+    en: { articleLabel: 'READ THE STORY OF THE MOSCOW MULE', paragraphs: ['Dyane No.2 brings together a Moscow Mule-inspired composition and a hand-painted porcelain sculpture with an orange drape. The 1.5 L size is offered at €185 including tax.'] },
+  }, photos: [
+    { src: '/collection-2026/dyane-no2-moscow-mule-orange.jpg', alt: { fr: 'Dyane No.2 Moscow Mule, drapé orange', en: 'Dyane No.2 Moscow Mule, orange drape' } },
+    { src: '/collection-2026/dyane-no2-moscow-mule-orange-dos.jpg', alt: { fr: 'Dos de la sculpture orange Dyane No.2', en: 'Back of the orange Dyane No.2 sculpture' } },
+  ],
 }

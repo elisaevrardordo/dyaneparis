@@ -1,9 +1,9 @@
 import type Stripe from 'stripe'
-import { isDeliveryCountry, isDeliveryPostcode, shippingAmount, type DeliveryCountry } from '../shipping'
+import { isDeliveryCountry, isDeliveryPostcode, shippingAmount, recordedShippingAmount, type DeliveryCountry } from '../shipping'
 
 export type ManualVatRates = Record<DeliveryCountry, string>
 
-const cocktailSkus = new Set(['dyane-sculpture-25cl', 'dyane-sculpture-150cl', 'dyane-no2-25cl', 'dyane-no2-150cl'])
+const cocktailSkus = new Set(['dyane-sculpture-25cl', 'dyane-sculpture-150cl', 'dyane-no2-25cl', 'dyane-no2-150cl', 'dyane-no2-moscow-mule-150cl', 'dyane-no3-150cl'])
 export const isManualVatCocktail = (sku: string) => cocktailSkus.has(sku)
 
 export function manualVatRates(fr: unknown, mc: unknown): ManualVatRates | undefined {
@@ -34,13 +34,13 @@ export function manualShippingLine(subtotal: number, country: DeliveryCountry, l
   }
 }
 
-export function verifyManualVatSession(session: Stripe.Checkout.Session, rates: ManualVatRates, subtotal: number) {
+export function verifyManualVatSession(session: Stripe.Checkout.Session, rates: ManualVatRates, subtotal: number, policy = session.metadata?.dyane_shipping_policy) {
   const address = session.collected_information?.shipping_details?.address
   const country = address?.country
   if (!isDeliveryCountry(country) || !isDeliveryPostcode(country, address?.postal_code) || !Number.isSafeInteger(subtotal) || subtotal <= 0) return false
   if (session.automatic_tax?.enabled !== false || session.shipping_cost || session.total_details?.amount_shipping !== 0
     || session.total_details?.amount_discount !== 0 || !session.line_items || session.line_items.has_more) return false
-  const fee = shippingAmount(subtotal, country)
+  const fee = recordedShippingAmount(subtotal, country, policy)
   const lines = session.line_items.data
   const delivery = lines.filter(isManualShippingLine)
   if (fee ? delivery.length !== 1 || delivery[0].quantity !== 1 || delivery[0].amount_total !== fee : delivery.length !== 0) return false
